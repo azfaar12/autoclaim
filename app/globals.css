@@ -7,6 +7,7 @@
   --verified-bg: #d9f7e6; --verified-fg: #0b5132; --verified-bd: #7bd7a4;
   --danger-bg: #fdecec; --danger-fg: #8a1c1c; --focus: #5b5fe9;
   --shadow: 0 1px 2px rgb(24 26 43 / .04), 0 8px 24px -8px rgb(60 64 140 / .12);
+  --viz-pos: #257de0; --viz-neg: #f47230;
 }
 .dark {
   --bg: #0c0d15; --fg: #eceef9; --muted: #9ca2bd; --card: #141624; --border: #262942;
@@ -14,6 +15,7 @@
   --verified-bg: #12382a; --verified-fg: #b8f5d0; --verified-bd: #2c7a57;
   --danger-bg: #3a1515; --danger-fg: #ffb4b4; --focus: #9496ff;
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 10px 30px -10px rgb(0 0 0 / .6);
+  --viz-pos: #338ced; --viz-neg: #e76624;
 }
 @theme inline {
   --color-bg: var(--bg); --color-fg: var(--fg); --color-muted: var(--muted); --color-card: var(--card); --color-border: var(--border);
@@ -79,3 +81,17 @@ body { background: radial-gradient(1200px 600px at 70% -10%, color-mix(in srgb, 
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .shimmer { animation: none; background: none; color: var(--muted); } }
 .orb-sm { width: 32px; height: 32px; box-shadow: none; animation-duration: 3s; }
+
+/* charts: marks grow from their baseline once, lines draw in */
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes fade-in { from { opacity: 0; } }
+.grow-xl, .grow-xr, .grow-yb, .grow-yt { transform-box: fill-box; animation: .6s var(--ease-sheet) both; }
+.grow-xl { transform-origin: left center; animation-name: grow-x; }
+.grow-xr { transform-origin: right center; animation-name: grow-x; }
+.grow-yb { transform-origin: center bottom; animation-name: grow-y; }
+.grow-yt { transform-origin: center top; animation-name: grow-y; }
+.draw { stroke-dasharray: 1; animation: draw 1s var(--ease-sheet) both; }
+.fade-in { animation: fade-in .5s ease-out .5s both; }
+@media (prefers-reduced-motion: reduce) { .grow-xl, .grow-xr, .grow-yb, .grow-yt, .draw, .fade-in { animation: none; } }

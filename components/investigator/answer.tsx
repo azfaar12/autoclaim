@@ -2,6 +2,7 @@
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { InvClaim, InvEvidence, InvPayload, InvTable } from "@/lib/investigator";
+import { ChartCard, ForecastChart, chartSpec } from "./charts";
 import { DataTable } from "./data-table";
 import { EvidenceDrawer } from "./evidence-drawer";
 
@@ -25,13 +26,13 @@ function ScopeChips({ scope }: { scope: InvPayload["scope"] }) {
   );
 }
 
-function Contribution({ rows, onEv }: { rows: any[]; onEv: (id: string) => void }) {
+function Contribution({ rows, onEv, bare }: { rows: any[]; onEv: (id: string) => void; bare?: boolean }) {
   const max = Math.max(...rows.map((r) => Math.abs(r.diff)), 1);
   const [all, setAll] = useState(false);
   const shown = all ? rows : rows.slice(0, 8);
   const th = "sticky top-0 border-b border-border bg-mint/50 px-3 py-2 text-xs font-medium text-muted";
   return (
-    <figure className="surface overflow-hidden rounded-2xl">
+    <figure className={bare ? "overflow-hidden" : "surface overflow-hidden rounded-2xl"}>
       <div className="scroll-x" tabIndex={0} role="region" aria-label="Change by model">
         <table className="w-full min-w-[36rem] border-separate border-spacing-0 text-sm">
           <thead><tr>
@@ -58,10 +59,14 @@ function Contribution({ rows, onEv }: { rows: any[]; onEv: (id: string) => void 
   );
 }
 
-function GenericTable({ t, onEv }: { t: InvTable; onEv: (id: string) => void }) {
+function GenericTable({ t, onEv, plain }: { t: InvTable; onEv: (id: string) => void; plain?: boolean }) {
   if (t.branches) return null;
   const rows = t.rows as any[] | undefined;
-  if (rows?.length && "model" in rows[0] && "diff" in rows[0]) return <div><h3 className="headline mb-2 text-sm font-semibold">{(t.title as string) ?? "Details"}</h3><Contribution rows={rows} onEv={onEv} /></div>;
+  if (rows?.length && "model" in rows[0] && "diff" in rows[0]) {
+    const crows = rows.map((r) => ({ model: r.model, change: r.diff, q2: r.q2, q3: r.q3, share_of_net_pct: r.share_of_net_pct }));
+    if (chartSpec(crows)) return <ChartCard title={(t.title as string) ?? "Details"} rows={crows} table={<Contribution rows={rows} onEv={onEv} bare />} />;
+    return <div><h3 className="headline mb-2 text-sm font-semibold">{(t.title as string) ?? "Details"}</h3><Contribution rows={rows} onEv={onEv} /></div>;
+  }
   if (t.title === "Query used" && typeof rows?.[0]?.sql === "string")
     return (<details className="group rounded-2xl border border-border bg-card px-4 py-2.5 text-sm"><summary className="press cursor-pointer select-none list-none font-medium text-muted marker:hidden [&::-webkit-details-marker]:hidden">Show the query that produced this table</summary>
       <pre className="scroll-x mt-2 whitespace-pre rounded-lg bg-bg p-3 text-xs leading-relaxed" tabIndex={0}>{rows[0].sql}</pre></details>);
@@ -73,7 +78,8 @@ function GenericTable({ t, onEv }: { t: InvTable; onEv: (id: string) => void }) 
       {rest.map(([k, v]) => {
         if (Array.isArray(v) && v.length && typeof v[0] === "string") return (<div key={k}><h4 className="text-xs font-medium text-muted">{label(k)}</h4><ul className="mt-0.5 list-disc pl-5">{v.map((x: string) => <li key={x} className="break-words">{x}</li>)}</ul></div>);
         if (Array.isArray(v) && v.length && typeof v[0] === "object") {
-          return <DataTable key={k} title={k === "rows" ? (t.title as string | undefined) : label(k)} rows={v as Record<string, unknown>[]} />;
+          const rws = v as Record<string, unknown>[], ttl = k === "rows" ? (t.title as string | undefined) : label(k);
+          return chartSpec(rws) && !plain ? <ChartCard key={k} title={ttl} rows={rws} table={<DataTable bare rows={rws} />} /> : <DataTable key={k} title={ttl} rows={rws} />;
         }
         if (typeof v === "string" || typeof v === "number") return (<p key={k}><span className="text-muted">{label(k)}: </span>{String(v)}</p>);
         return null;
@@ -84,10 +90,12 @@ function GenericTable({ t, onEv }: { t: InvTable; onEv: (id: string) => void }) 
 
 export function AnswerView({ p, onFollowup, canAct, followups }: { p: InvPayload; onFollowup: (q: string) => void; canAct: boolean; followups: string[] }) {
   const [open, setOpen] = useState<InvEvidence | null>(null);
-  const [findingsOpen, setFindingsOpen] = useState(true);
+  const [findingsOpen, setFindingsOpen] = useState(false);
   const order = useMemo(() => Object.keys(p.evidence), [p.evidence]);
   const show = (id: string) => { const e = p.evidence[id]; if (e) setOpen(e); };
   const tables = p.tables.filter((t) => !t.branches);
+  const estTable = tables.find((t) => Array.isArray(t.rows) && (t.rows as Record<string, unknown>[])[0] && "estimate" in (t.rows as Record<string, unknown>[])[0] && "low" in (t.rows as Record<string, unknown>[])[0]);
+  const histTable = tables.find((t) => Array.isArray(t.rows) && (t.rows as Record<string, unknown>[])[0] && "vehicles" in (t.rows as Record<string, unknown>[])[0] && "quarter" in (t.rows as Record<string, unknown>[])[0]);
   return (
     <article aria-label="Investigation result">
       <p className="headline text-lg font-semibold">{p.direct_answer}</p>
@@ -98,7 +106,21 @@ export function AnswerView({ p, onFollowup, canAct, followups }: { p: InvPayload
         </section>)}
       <div className="rise">
       {Object.values(p.scope).some((v) => v && (!Array.isArray(v) || v.length)) && <ScopeChips scope={p.scope} />}
-      {p.claims.length > 0 && <section className="mt-5" aria-label="Findings">
+      {tables.map((t, i) => {
+        const rws = t.rows as Record<string, unknown>[] | undefined;
+        const isEst = !!rws?.[0] && "estimate" in rws[0] && "low" in rws[0], isHist = !!rws?.[0] && "vehicles" in rws[0] && "quarter" in rws[0];
+        const paired = !!estTable && !!histTable && (isEst || isHist);
+        return (<section key={i} className="mt-5 space-y-3">
+          {paired && isEst && <ForecastChart title="Ford U.S. sales: reported quarters and estimate" history={histTable!.rows as Record<string, unknown>[]} estimate={estTable!.rows as Record<string, unknown>[]} />}
+          <GenericTable t={t} onEv={show} plain={paired} />
+        </section>);
+      })}
+      {p.gaps.length > 0 && (
+        <section className="mt-5 rounded-xl surface p-3" aria-label="What the evidence does not establish">
+          <h3 className="text-sm font-semibold">What the evidence does not establish</h3>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">{p.gaps.map((g) => <li key={g} className="break-words">{g}</li>)}</ul>
+        </section>)}
+      {p.claims.length > 0 && <section className="mt-5 border-t border-border pt-3" aria-label="Findings">
         <h3 className="text-sm font-semibold"><button type="button" onClick={() => setFindingsOpen((v) => !v)} aria-expanded={findingsOpen} aria-controls="findings-body"
           className="flex min-h-9 w-full items-center gap-1.5 rounded-lg text-left hover:text-accent">
           <ChevronDown className={`size-4 shrink-0 transition-transform duration-300 motion-reduce:transition-none ${findingsOpen ? "" : "-rotate-90"}`} aria-hidden />Findings<span className="font-normal text-muted">({p.claims.length})</span></button></h3>
@@ -119,12 +141,6 @@ export function AnswerView({ p, onFollowup, canAct, followups }: { p: InvPayload
         </ul>
         </div></div>
       </section>}
-      {tables.map((t, i) => (<section key={i} className="mt-5"><GenericTable t={t} onEv={show} /></section>))}
-      {p.gaps.length > 0 && (
-        <section className="mt-5 rounded-xl surface p-3" aria-label="What the evidence does not establish">
-          <h3 className="text-sm font-semibold">What the evidence does not establish</h3>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">{p.gaps.map((g) => <li key={g} className="break-words">{g}</li>)}</ul>
-        </section>)}
       {followups.length > 0 && canAct && (
         <div className="mt-3 flex flex-wrap gap-2" aria-label="Suggested follow-ups">{followups.map((f) => <button key={f} onClick={() => onFollowup(f)} className="min-h-9 rounded-full border border-border px-3 text-left text-xs hover:bg-card">{f}</button>)}</div>)}
       </div>
