@@ -1,0 +1,3 @@
+{"id":"A","question":"Why did Ford sell fewer vehicles in the U.S. in Q3 2025?",
+ "figures":{"q3":545522,"q2":612095,"diff":-66573,"pct_seq":-10.9,"pct_yoy":8.2,"q3_2024":504039},
+ "forbidden":["lost sales were caused"]}

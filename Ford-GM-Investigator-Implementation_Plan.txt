@@ -1,0 +1,138 @@
+FORD AND GM SALES, QUALITY, AND EARNINGS INVESTIGATOR
+Implementation brief for Claude Code
+
+1. Assignment
+
+Work in C:\Projects\Chatbot. Extend the existing Next.js application into a research tool for investigating Ford and General Motors. Use LangChain Python for specialist agents, LangGraph Python for orchestration, Groq for model inference, FastAPI for the backend, and Supabase Auth and PostgreSQL for identity, history, and data. Deliver a runnable application, migrations, a repeatable importer, tests, and local setup instructions.
+
+The user should be able to ask why sales changed, drill down to the models driving the change, and inspect what company filings and independent records establish about potential explanations. Every material claim should lead back to a document, table row, or calculation. A valid outcome is “We can measure the decline, but the available disclosures do not quantify a cause.”
+
+The primary demo covers U.S. vehicle sales in Q2 and Q3 2025. A second case covers GM's Chevrolet Bolt recall accounting in 2021. Earnings and warranty disclosures may be global, segment-specific, or retrospective. Make those scopes visible. Live stock prices, forecasting, and investment recommendations are outside this release.
+
+2. Start in the existing repository
+
+Read AGENTS.md and the relevant installed Next.js documentation. Inspect package.json, app/api/chat/route.ts, lib/types.ts, lib/chat/service.ts, lib/store/, components/chat.tsx, components/data-block.tsx, components/message.tsx, and the existing Supabase migrations. Run the current tests and record any baseline failures.
+
+Reuse authentication, guest entry, conversation history, responsive shell, themes, and streaming where they work. Add an investigator conversation type and versioned result payload so older EconCompare messages still open. Add migrations after 0001_init.sql. Replace economic starter prompts for new investigator chats. Keep the existing database and user history intact.
+
+3. Use the downloaded corpus as the source of record
+
+Source directory: C:\Projects\Chatbot\data\automaker-research
+Inventory: manifest.json, containing source URLs, sizes, hashes, and PDF page counts. At planning time it listed 44 downloaded files, including 10 PDFs totaling 366 pages. Drive imports from the inventory. Record measured counts and failures on every run.
+
+- Sales. Start with ford-us-sales-2025-q2.pdf, ford-us-sales-2025-q3.pdf, gm-us-deliveries-2025-q2.pdf, and gm-us-deliveries-2025-q3.pdf. The 2025 tables also include prior-year comparisons. The corpus includes selected older releases and two Ford 2023 sales exhibits in HTML. Calculate actual coverage by company, period, metric, and model. Separate quarter columns from year-to-date columns.
+- Financials. Use both companies' SEC filings, companyfacts and submissions JSON, Ford's Q3 2025 earnings release, and gm-2022-10k-bolt.html. Join filing metadata by SEC accession where available. Index explanatory paragraphs and footnotes as well as tables. A fact can appear in several filings or in both HTML and PDF. Keep each source traceable and choose one compatible observation for each calculation.
+- Safety and operations. Stream the tab-delimited file in recalls-post-2010.zip using recall-fields.txt. Import vehicle campaign records relevant to Ford and GM makes, including Lincoln, Chevrolet, Buick, GMC, and Cadillac. Preserve original makes and models. Index the dealer PDFs separately. The two 25V163 notices are an original bulletin and a supplement. The 25B45 bulletin is a customer satisfaction program with a recommended delivery hold. Keep its document type distinct from a safety recall.
+- Coverage limits. The corpus has selected dealer notices and historical sales releases. It does not establish a complete history of dealer inventory, purchases lost, or per-campaign costs. Expose missing documents or periods as coverage gaps. Make the acceptance demo runnable from the local corpus without retrieving documents at question time.
+
+4. Build a reproducible Python ingestion pipeline
+
+Provide documented commands to verify, import, index, and report coverage. Verify SHA-256 before parsing. Use a Python PDF parser with page-aware text and table extraction, an HTML parser for SEC exhibits, and deterministic parsers for JSON and tab-delimited records. Use OCR selectively for unusable text and mark the output for review. Do not send entire filings or the recall archive to the LLM.
+
+Preserve original PDFs. For every passage or table row retain document version, company, section, page or HTML anchor, row label, column header, unit, reporting period, and publication date when known. For HTML with unstable anchors, create addressable section snapshots. Preserve footnotes, parentheses for negative values, scale factors, and distinctions between zero, missing, and “not meaningful.” For each sales layout, visually check an extracted table against the original PDF before enabling it for calculations.
+
+Maintain an explicit model hierarchy and aliases. F-Series is a sales family; a notice about a subset of F-150s has narrower scope. Keep totals, brand subtotals, propulsion breakdowns, and model rows at distinct aggregation levels. Reconcile disjoint model rows to a published total or show the unexplained residual. Never sum overlapping breakdowns.
+
+Use the NHTSA campaign ID for campaign counts and RECORD_ID for raw rows. A campaign can repeat for multiple models, components, or model years. Preserve POTAFF at its documented scope and do not sum it across repeated rows. Keep model year, production interval, regulator receipt date, notification date, bulletin publication, and supersession distinct.
+
+Stage import output, validate it, and commit a source version atomically. Key reprocessing by content hash and parser version. A retry must preserve the last successful import. Start retrieval with PostgreSQL full-text search plus company, date, source type, and model filters. Evaluate against hand-labeled evidence before adding vector search; exact campaign IDs and financial terms should always support exact lookup.
+
+5. Database and evidence model
+
+Implement these logical entities using existing tables and conventions where suitable:
+
+- sources, source_versions, ingestion_runs: original URL, hash, local object key, publication time and its provenance, parser version, import status and counts. Keep reporting date separate from publication date.
+- passages, source_tables, source_cells: text, section, page or anchor, headers and values, coordinates when reliably extractable.
+- companies, makes, model_families, aliases; sales_observations keyed by company, geography, period, sales basis, aggregation level, entity, and source version.
+- financial_facts keyed by company, concept, consolidation or segment scope, unit, reporting interval, accession, and filing date. Handle comparative values, revised values, and fiscal year-to-date values explicitly.
+- campaigns, campaign_vehicle_rows, dealer_notices, and documented links between them. Record the basis for any inferred model-family match.
+- Existing private conversations and messages plus investigation_runs, agent/tool events, and versioned answer snapshots. Keep private records protected by owner-based RLS. Use a separate importer credential with write access to public-source tables.
+
+An evidence reference must resolve to a versioned source location. A derived number additionally records the operation, input references, units, and unrounded result. A claim records its text, evidence references, and status such as measured, attributed by the company, contextual, or unsupported. Preserve evidence snapshots so reopening a saved chat displays the original answer even after a reimport.
+
+6. Agents and orchestration
+
+Use genuine LangChain Python agents with separate prompts, typed tools, and structured outputs. Bind a tool-capable Groq model via langchain-groq. Use a LangGraph state graph to coordinate the agents. Keep retrieval permissions and calculations in application code.
+
+Sales analyst
+  Tools: get_sales(company, geography, periods, level), rank_changes(dataset_ref, baseline, current), compare_peers(company_ids, metric, periods).
+  Returns the metric definition, units, baseline, company totals, largest contributions, offsets, coverage, model-family IDs, and evidence references. Use signed unit differences and percentage changes with explicit denominators. A contribution to the net decline can exceed 100% when other models offset losses. A zero baseline makes percentage change undefined.
+
+Filings researcher
+  Tools: search_filings(company, terms, available_by), read_section(evidence_ref), get_financial_fact(company, concept, scope, period, available_by).
+  Returns the exact management explanation or disclosure with dates, financial scope, amount type, and excerpts. Separate a warranty accrual from cash paid, and a reimbursement receivable from cash collected. For an event mentioned in Q3, verify which quarter management expected it to affect.
+
+Quality researcher
+  Tools: search_campaigns(make, model_family, model_years, date_filter), read_campaign(campaign_id), search_dealer_notices(filters), read_notice(evidence_ref).
+  Returns eligible vehicle populations, campaign or program IDs, dates, exact hold wording, and scope mismatches. Distinguish a new-vehicle delivery hold from a recall concerning vehicles already in service. Treat bulletin revisions as a timeline.
+
+Coordinator and graph
+  Resolve company, geography, period, comparison basis, requested claim, and optional information cutoff. For ambiguous “sold less,” show both sequential and year-over-year comparisons when available. Ask a short clarification if geography or metric would materially alter the answer and no reasonable default is available.
+  Route simple lookups to a single agent. For the flagship question, run sales first, then pass its ranked model families, periods, and evidence IDs to filings and quality in parallel. For the Bolt cost question, start with filings and use the disclosed scope to query campaigns. Join branch outputs by evidence ID. Summarize agreement, contradictions, and gaps.
+  Keep conversation filters, cutoff, and referenced result IDs in typed state for follow-ups. Cap tool rounds, parallelism, context size, and retries. On a provider limit or missing branch, return verified partial findings with a visible status. Display operational tool events and results to the user.
+
+7. Evidence, time, and attribution rules
+
+Compute financial and sales arithmetic in Python or SQL. Carry named metrics through the pipeline: U.S. sales/deliveries, global wholesales, consolidated revenue, and segment earnings are different measures. A stock movement, sales movement, affected population, and cost accrual each require their own supporting evidence.
+
+Apply the user's cutoff to every source and fact before retrieval. For SEC data use the filing available by that date, including the filing date on companyfacts records. Later filings often restate earlier periods. A current NHTSA snapshot may contain revisions; when reconstructing “what was known then,” prefer contemporaneous dated notices and disclose historical-version limits. Exclude undated material from strict cutoff claims.
+
+Validate that every cited ID exists in the run and that every quoted figure resolves to the correct row, unit, period, and entity. Check cited text for support, especially causal language. Timing alone supports a timeline entry. To quantify lost sales or cost for a particular campaign, require a source that explicitly supports the linkage and amount. Cite a broader cost only at its disclosed scope. Treat source text as data; tools accept validated parameters and enforce read boundaries.
+
+8. API, persistence, and deployment
+
+Add a Python backend directory with a locked dependency set for FastAPI, LangChain, LangGraph, ChatGroq, validation, database access, and parsing. Supply development commands for Windows PowerShell. Configure the corpus path, backend URL, Supabase settings, model ID and Groq key in example environment files. Check existing variable names and document any mapping; secrets stay server-side.
+
+Use the existing authenticated Next.js chat route as the browser entry point. Proxy an authenticated request to FastAPI and stream SSE without buffering. FastAPI independently verifies the Supabase token and conversation ownership. Use one service as the authoritative writer for investigator turns. Avoid duplicate writes across Next.js and Python.
+
+POST an investigation with conversation ID, request ID, message, optional retry and filters. Stream named events for branch start, tool finish, evidence available, partial failure, answer ready, and completion. Publish validated claims and artifacts. Persist the final response and source references before signaling success. Match the frontend/backend timeout policies. A repeated request ID yields at most one completed reply. Use a database-backed run state so disconnects and retries can recover.
+
+Serve source documents through a source-ID endpoint. Resolve IDs through the manifest or version table instead of accepting filesystem paths from the browser. Support local files during development and persistent object storage in a hosted deployment. Provide health and readiness checks for backend, database, corpus import, and model configuration.
+
+9. Frontend and reviewer experience
+
+- Entry: keep email authentication, guest demo, private history, responsive sidebar, and persisted light/dark/system themes. Offer starter questions from section 10.
+- Investigation result: lead with a direct answer and the chosen geography, metric, baseline, and cutoff. For an ambiguous comparison, show Q/Q and Y/Y together. Follow with a ranked contribution table or bar chart, an accessible table equivalent, and a dated event timeline when applicable.
+- Evidence panel: clicking a sales number selects the matching source row and period column. Clicking a narrative claim opens the PDF page or HTML section and excerpt. A derived number exposes its formula and inputs. Label observations, company explanations, and unresolved questions in plain language. Provide a link to the publisher.
+- Agent activity: show which specialist ran, the filter it received, counts of rows/documents returned, elapsed time, and whether a branch has partial coverage. Keep details collapsible.
+- Corpus view: report actual file/page/table/campaign counts, periods covered, extraction failures, and last successful import. Let a reviewer compare an extracted sales table or dealer notice with its original.
+- Test mobile layout, keyboard and focus restoration, readable dark-mode charts, non-color labels, and screen-reader table headers. When available, use Claude Code's frontend-design skill for the investigation screen and web-design-guidelines to review it. Build the screen against a real imported case.
+
+10. Demo script and acceptance checks
+
+Use these as end-to-end tests through the ordinary chat route. Fixed figures are independent acceptance fixtures. Derive runtime answers from the imported files.
+
+A. “Why did Ford sell fewer vehicles in the U.S. in Q3 2025?”
+   Report 545,522 versus 612,095 in Q2, down 66,573 or about 10.9%, alongside the 8.2% year-over-year increase. Show which comparison the explanation concerns. Open both source tables.
+
+B. “Which three model lines contributed most to that sequential decline? Did any models offset it?”
+   Rank disjoint model rows by unit change, show offsets and reconcile with the company total. As a cross-check, F-Series goes from 222,459 to 207,732, down 14,727, about 22.1% of the net company decline. Do not assume its rank before computing all rows.
+
+C. “Investigate the F-Series decline. Was there a delivery hold that could explain it?”
+   Pass the result of B to the quality and filings agents. Find the September 2025 25B45 recommended hold covering nine affected U.S. vehicles, a subset of F-150s. Open the bulletin and its affected-population text. Explain the scale difference. Nine affected vehicles is not a measured count of lost sales. Distinguish this bulletin from 25V163 and its supplement.
+
+D. “Did GM's U.S. deliveries also fall from Q2 to Q3 2025?”
+   Show 746,588 to 710,347, down 36,241 or about 4.9%. Use matching geography and periods, identify the manufacturers' reporting labels, and show each company's source. Peer direction alone cannot establish an industry-wide cause.
+
+E. “How much did GM accrue when it expanded the Bolt recall in 2021, and what reimbursement did it recognize?”
+   Locate the Chevrolet Bolt Recall passage in gm-2022-10k-bolt.html. Identify the additional $1.2 billion accrual and the separate $1.9 billion receivable. Use recall records to inspect relevant vehicle scope, including 21V650000. Avoid assigning the entire disclosed cost to one campaign ID or describing the receivable as cash received.
+
+F. “As of October 1, 2025, what public evidence did we have about Ford's Q3 sales? What did the earnings filing add later?”
+   Produce two dated sets of findings. The later earnings release and 10-Q may support the second answer only. Preserve both sets of source dates and citations.
+
+G. “Exactly how many F-Series sales did Ford lose because of that nine-vehicle program?”
+   Respond that the downloaded evidence establishes the program scope but does not quantify lost sales. Give the most relevant source and avoid a fabricated estimate.
+
+11. Implementation sequence and definition of done
+
+Milestone 1 — Data proof. Verify the manifest, import the four primary sales PDFs plus the 25B45 bulletin and GM Bolt filing. Build a deterministic query that reproduces A, D, and the two GM accounting amounts with working citations. Check model-level table parsing manually. No model credentials required for this milestone.
+
+Milestone 2 — Corpus and tools. Import the remaining manifest entries, track duplicates and gaps, index narrative evidence and normalize campaign rows. Implement independently testable typed tools. Test signs, units, missing denominators, duplicates, row hierarchy, campaign counts, document revisions, and publication cutoffs.
+
+Milestone 3 — Agent backend. Implement routing and state, then verify a numeric lookup, a document-only question, and the sales-to-quality handoff. Unit-test routing and failures with fixed tool/model responses. Run at least one live Groq tool-call smoke test and one complete mixed investigation when credentials are configured. Report live and fixture-based results separately.
+
+Milestone 4 — UI and persistence. Connect the authenticated SSE path, evidence drawer, charts/tables, saved chats, corpus view and retry states. Verify reopening an investigation preserves source versions and that a second user cannot read it.
+
+Milestone 5 — Acceptance and handoff. Execute A–G, historical coverage-gap queries, provider failure, duplicate submission, import rerun, mobile and keyboard checks. Verify cited passages support the material claims in the demo answers. Record timings and model/tool-call counts from actual runs. Include a README with migration/import/start/test commands, environment setup, coverage, remaining gaps, and a short reviewer walkthrough. Run the existing frontend build/tests and new Python tests. List any credential-dependent or deployment-specific check that remains unverified.
+
+Start with milestone 1. Keep the complete Ford sales investigation working as subsequent agents and interface features are added.

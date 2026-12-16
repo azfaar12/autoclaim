@@ -1,0 +1,213 @@
+FORD AND GM SALES, QUALITY, AND EARNINGS INVESTIGATOR
+Implementation brief v2 for Claude Code (revises Ford-GM-Investigator-Implementation_Plan.txt; the original is unchanged)
+
+How to read this: sections 1-11 keep the original numbering. Items tagged [NEW] or [CHANGED] differ from v1.
+Appendix A lists every change and why. Appendix B lists facts verified against the files. Appendix C is the risk register.
+
+Priority tags: MUST = needed for demo A-G. SHOULD = do if time allows. LATER = explicitly deferred.
+
+----------------------------------------------------------------------
+1. Assignment
+----------------------------------------------------------------------
+Work in C:\Projects\Chatbot. Extend the existing Next.js app (UI, Supabase auth/history, themes, SSE chat) into a research tool for investigating Ford and General Motors. Python backend: FastAPI + LangChain agents + LangGraph orchestration + Groq (langchain-groq). Supabase Auth + PostgreSQL for identity, history and data. The existing TypeScript agent (lib/agent, lib/tools) is retired for investigator chats [CHANGED: decided] but left working for legacy EconCompare conversations.
+
+Deliver: runnable app, migrations, a repeatable importer, tests, local setup instructions (Windows PowerShell).
+
+Users ask why sales changed, drill into models, and inspect what filings and independent records establish. Every material claim leads to a document, table row, or calculation. A valid outcome is "We can measure the decline, but the available disclosures do not quantify a cause."
+
+Primary demo: U.S. sales Q2 and Q3 2025. Second case: GM Chevrolet Bolt recall accounting, 2021. Make scope (U.S. vs global, segment, retrospective) visible. Out of scope: live stock prices, forecasting, investment advice.
+
+[NEW] Non-goals: vector search (LATER), hosted object storage (LATER), full OCR pipeline (SHOULD: flag unreadable pages for review; no OCR engine is installed), complete dealer-inventory or per-campaign cost history (not in corpus).
+
+----------------------------------------------------------------------
+2. Start in the existing repository  (Milestone 0)
+----------------------------------------------------------------------
+Read AGENTS.md and the installed Next.js docs in node_modules/next/dist/docs before writing Next.js code (this Next.js version has breaking changes). Inspect package.json, app/api/chat/route.ts, lib/types.ts, lib/chat/service.ts, lib/store/, components/chat.tsx, data-block.tsx, message.tsx, supabase/migrations/0001_init.sql.
+
+[NEW] Baseline already measured: `npm test` = 3 files, 32 tests, all pass. Re-run and record before changes; also record `npm run typecheck` and `npm run build`.
+
+Reuse (existing patterns in 0001_init.sql): owner-based RLS on conversations/messages/tool_runs; acquire_run_lock/release_run_lock; bump_usage hourly limit; commit_run atomic commit; unique (conversation_id, request_id) dedupe. Map these onto investigation_runs rather than inventing parallel mechanisms.
+
+Add: conversation type 'investigator'; versioned result payload (schema_version) so old EconCompare messages still open (messages.data_block stays; new column or table for the investigator payload). New migrations start at 0002. Replace economic starter prompts for new investigator chats only. Do not alter or drop existing data.
+
+Environment mapping [NEW]: existing names are NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY, GROQ_API (not GROQ_API_KEY), GROQ_MODEL (default openai/gpt-oss-120b), USAGE_LIMIT_PER_HOUR. Python settings read these same names; add CORPUS_DIR, BACKEND_URL, SUPABASE_JWT verification settings, IMPORTER_DATABASE_URL. Provide .env.example for both apps. Secrets never reach the browser.
+
+[NEW] Decision records (short ADRs in docs/adr/): (1) Python backend is the authoritative writer of investigator turns; Next.js only authenticates and proxies. (2) Postgres full-text search first, vector later. (3) Deterministic planner handles demo questions A-G; LLM routes/phrases. (4) Evidence IDs are deterministic and reimport-stable.
+
+[NEW] Pin Python dependencies with uv (pyproject.toml + uv.lock). Currently installed: Python 3.13, uv, pytest, lxml, psycopg2-binary, poppler pdftotext. Not installed: pdfplumber/PyMuPDF, FastAPI, LangChain, LangGraph, langchain-groq, tesseract.
+
+----------------------------------------------------------------------
+3. Use the downloaded corpus as the source of record
+----------------------------------------------------------------------
+Source: C:\Projects\Chatbot\data\automaker-research. Inventory: manifest.json (keys: verified_utc, files, unretrieved). 44 files, 10 PDFs, 366 pages (verified: 6+6+1+1+6+74+226+19+12+15). Drive imports from the manifest; record measured counts and failures on every run.
+
+[NEW] manifest.unretrieved lists two files that failed with HTTP 403: ford-us-sales-2023-q2.pdf and ford-us-sales-2023-q3.pdf. Their content is partly covered by the two HTML exhibits (ford-us-sales-2023-q2/q3.html). Seed coverage_gaps from this list (see section 5).
+
+[NEW] The manifest has no publication dates. Derive publication date with a provenance label per source: sec_submissions (filingDate/acceptanceDateTime by accession), document_text (e.g. 25B45 bulletin date, press-release dateline "Oct. 1, 2025"), pdf_metadata, or unknown. Unknown-date sources are excluded from strict cutoff claims.
+
+- Sales (MUST): ford-us-sales-2025-q2/q3.pdf, gm-us-deliveries-2025-q2/q3.pdf, plus ford-us-sales-2024-q3.pdf and the 2023 HTML exhibits. Compute coverage by company, period, metric, model. Separate quarter columns from year-to-date columns.
+- Financials (MUST for Bolt, F; SHOULD for rest): SEC filings (HTML 10-K/10-Q; ford-2025-q2-10q.pdf and ford-2024-annual.pdf as PDFs), companyfacts and submissions JSON, ford-2025-q3-earnings.html, gm-2022-10k-bolt.html. Join to filing metadata by accession. Index explanatory paragraphs and footnotes as well as tables. The same fact can appear in several filings or in HTML and PDF: keep each source, choose one compatible observation per calculation.
+  [NEW] gm-2022-10k-bolt.html is the FY2022 10-K (filed 2023-01-31, accession 0001467858-23-000029); it describes 2021 events retrospectively. GM's FY2021 10-K (0001467858-22-000034, filed 2022-02-02) is in submissions.json but NOT downloaded: record it as a coverage gap. Also record that submissions.json files[] pages (older filings) are not downloaded.
+  [NEW] The Bolt passage reports three amounts: $812 million warranty accrual in Q2 2021 (initial recall), an additional $1.2 billion accrual in Q3 2021 (expanded recall, Aug 2021), and a $1.9 billion receivable from LG recognized in Q3 2021 (agreement Oct 2021). Present all three, with periods, so the user sees the initial accrual is separate from the expansion accrual.
+- Safety/operations (MUST for C, E): stream the tab-delimited FLAT_RCL_POST_2010.txt inside recalls-post-2010.zip using recall-fields.txt (29 fields). Verified: 249,399 rows, 29 columns each. Exact MAKETXT match for FORD, LINCOLN, CHEVROLET, BUICK, GMC, CADILLAC = 19,009 rows, 1,467 distinct CAMPNO. Preserve original makes and models. Index dealer PDFs separately. The two 25V163 notices are an original bulletin and a supplement. 25B45 is a customer satisfaction program with a recommended new-vehicle delivery hold (U.S. population of affected vehicles: 9; 2024-2025 MY F-150 with 5.0L; FSA VIN lists expected Sept 8, 2025; program expiration Sept 30, 2026). Keep its document type distinct from a safety recall.
+- Coverage limits: selected dealer notices and historical sales releases only. No complete history of dealer inventory, lost purchases, or per-campaign costs. Expose gaps. Acceptance demo must run from the local corpus with no retrieval at question time.
+
+----------------------------------------------------------------------
+4. Reproducible Python ingestion pipeline
+----------------------------------------------------------------------
+Commands (documented, `uv run`): verify, import, index, coverage-report. Verify SHA-256 before parsing. Page-aware text/table extraction from PDFs, HTML parser for SEC exhibits, deterministic parsers for JSON and tab-delimited data. Do not send whole filings or the recall archive to the LLM.
+
+[CHANGED] PDF table extraction rule. Verified: plain text extraction (pdftotext -layout) of gm-us-deliveries-2025-q3.pdf is scrambled: model names, Q3 values and prior-year values land on different lines; some % cells are '***.*'. Ford's Q2 PDF text shows the same hazard (222,459, an F-Series figure, appears on the "Ford SUVs" line; 612,095 appears on an "Internal Combustion" line). Therefore:
+  - Extract words with x/y coordinates (pdfplumber or PyMuPDF), cluster into rows by baseline and into columns by header x-ranges, per layout.
+  - Each layout gets a layout_id, a golden fixture (expected rows) and a rendered page image for visual comparison. A layout is enabled for calculations only after the golden fixture is reviewed against the page image and totals reconcile (below).
+  - If a row cannot be assigned with confidence, store it as unresolved and exclude it from calculations; never guess.
+Use OCR selectively (SHOULD): since no OCR engine is installed, flag unusable pages 'needs_review' instead.
+
+Retain per passage/row: document version, company, section, page or HTML anchor, row label, column header, unit, reporting period, publication date (with provenance). For HTML with unstable anchors, create addressable section snapshots stored as files/objects (not whole filings in rows). Preserve footnotes, parentheses negatives, scale factors, and zero vs missing vs "not meaningful" (including '***.*', '-').
+
+Model hierarchy and aliases: explicit. F-Series is a sales family; a notice on a subset of F-150s is narrower. Totals, brand subtotals, propulsion breakdowns and model rows are distinct aggregation levels. Reconcile disjoint model rows to the published total or show the residual. Never sum overlapping breakdowns (e.g. electrified vs model rows; Silverado LD/HD/MD vs TOTAL Silverado).
+
+[NEW] Reconciliation exit criteria: Ford model rows reconcile to 545,522 (Q3) and 612,095 (Q2); GM model rows to 710,347 (Q3) and 746,588 (Q2), or a displayed residual with explanation.
+
+Recalls: campaign counts by NHTSA campaign ID (CAMPNO); raw rows by RECORD_ID. A campaign repeats across models/components/years. Preserve POTAFF at its documented scope; never sum across repeated rows. Keep model year, production interval (BGMAN/ENDMAN), regulator receipt date, notification date, bulletin publication date and supersession distinct. Dates are YYYYMMDD. [NEW] Stream-read the 315 MB file (explicit encoding, tolerate bad bytes, record rejected rows), filter to target makes, bulk COPY into staging tables.
+
+Staging and atomic commit: stage, validate, commit a source version atomically. Key reprocessing by (content_hash, parser_version). A failed retry preserves the last successful import. Retrieval: Postgres full-text search + company/date/source-type/model filters; exact lookup for campaign IDs and financial terms. Add vector search only after evaluating against hand-labeled evidence (LATER).
+
+----------------------------------------------------------------------
+5. Database and evidence model
+----------------------------------------------------------------------
+Logical entities (reuse existing conventions):
+- sources, source_versions, ingestion_runs (URL, hash, local object key, publication time + provenance, parser version, status, counts). Reporting date separate from publication date.
+- passages, source_tables, source_cells (text, section, page/anchor, headers, values, coordinates where reliable, layout_id, review status).
+- companies, makes, model_families, aliases; sales_observations keyed by company, geography, period, sales_basis, aggregation_level, entity, source_version.
+  [NEW] sales_basis enum: us_sales (Ford "sales"), us_deliveries (GM "deliveries"), global_wholesale. Period type enum: quarter | ytd. Different bases are never silently compared; the UI shows each company's reporting label.
+- financial_facts keyed by company, concept, scope (consolidated/segment), unit, interval, accession, filing date; comparative, revised and YTD values explicit.
+- campaigns, campaign_vehicle_rows, dealer_notices, links between them with the basis of any inferred model-family match.
+- [NEW] coverage_gaps (company, period, metric/source type, reason, origin: manifest.unretrieved | not_in_corpus | parse_failed).
+- Existing conversations/messages + investigation_runs, agent/tool events, versioned answer snapshots; owner-based RLS. Separate importer credential with write access to public-source tables only.
+
+Evidence references: [CHANGED] deterministic IDs of the form  ev:{source_version_id}:{locator}  (locator = p{page}/r{row}/c{col}, #section-slug, or campaign:RECORD_ID) so they survive reimport and are resolvable. A derived number records operation, input references, units, unrounded result. A claim records text, evidence refs, status: measured | attributed_by_company | contextual | unsupported. Evidence snapshots are preserved so reopening a saved chat shows the original answer after a reimport.
+
+----------------------------------------------------------------------
+6. Agents and orchestration
+----------------------------------------------------------------------
+Genuine LangChain Python agents with separate prompts, typed tools, structured outputs; langchain-groq tool-capable model; LangGraph state graph. Retrieval permissions and arithmetic live in application code.
+
+[NEW] Before building agents, run a tool-calling smoke test against the configured Groq model (single tool call + structured output) and record the result.
+
+[NEW] Deterministic fast path: a rule-based planner + the same typed tools answers questions A-G with no model call; the LLM is used for free-form routing and for phrasing prose from already-verified claims. Demo A-G must therefore pass with no Groq credentials (fixture mode), and again live when credentials exist (reported separately).
+
+Sales analyst - tools: get_sales(company, geography, periods, level), rank_changes(dataset_ref, baseline, current), compare_peers(company_ids, metric, periods). Returns metric definition, units, baseline, totals, largest contributions, offsets, coverage, model-family IDs, evidence refs. Signed unit differences; percentage changes with explicit denominators; contribution to net decline may exceed 100%; zero baseline => percent change undefined.
+
+Filings researcher - tools: search_filings(company, terms, available_by), read_section(evidence_ref), get_financial_fact(company, concept, scope, period, available_by). Returns exact management explanation with dates, scope, amount type, excerpts. Separate accrual from cash paid, receivable from cash collected. For a Q3 event, verify which quarter management expected it to affect.
+
+Quality researcher - tools: search_campaigns(make, model_family, model_years, date_filter), read_campaign(campaign_id), search_dealer_notices(filters), read_notice(evidence_ref). Returns eligible populations, IDs, dates, exact hold wording, scope mismatches. Distinguish a new-vehicle delivery hold from a recall of vehicles in service. Treat bulletin revisions as a timeline.
+
+Coordinator/graph: resolve company, geography, period, comparison basis, claim, optional cutoff. For ambiguous "sold less", show sequential (Q/Q) and year-over-year together. Ask a short clarification only when geography/metric would materially change the answer and no default is reasonable. Simple lookups go to one agent. Flagship: sales first, then ranked families/periods/evidence IDs to filings and quality in parallel. Bolt: filings first, then campaigns using the disclosed scope. Join branches by evidence ID; summarize agreement, contradictions, gaps. Typed state keeps filters, cutoff, referenced result IDs for follow-ups. Cap tool rounds, parallelism, context, retries. [CHANGED] Define caps in config (e.g. max 6 tool rounds per agent, 2 parallel branches, 1 retry) and a per-agent token budget. On provider limit (429) or a missing branch, return verified partial findings with a visible status. Show operational tool events to the user.
+
+----------------------------------------------------------------------
+7. Evidence, time, and attribution rules
+----------------------------------------------------------------------
+Compute arithmetic in Python or SQL. Keep metrics named: U.S. sales/deliveries, global wholesales, consolidated revenue, segment earnings are different. Stock movement, sales movement, affected population and cost accrual each need their own evidence.
+
+Cutoff [CHANGED: precise]: a source/fact is eligible if its publication date (with known provenance) <= cutoff; for SEC data use the filing date (companyfacts 'filed'), never the period end. Later filings often restate earlier periods. Undated sources are excluded from strict-cutoff answers and reported as excluded. A current NHTSA snapshot may contain later revisions: for "what was known then" prefer contemporaneous dated notices and disclose the limit. Test matrix must include the FY2025 10-Ks (filed after Oct 1, 2025) being excluded for demo F.
+
+Validation (application code, not an LLM judge): every cited ID exists in the run; every quoted figure resolves to the right row, unit, period, entity; cited text supports causal wording. Timing alone supports a timeline entry only. Quantifying lost sales or cost for a campaign requires a source that explicitly supports the linkage and amount. Broader costs are cited at their disclosed scope. Source text is data: strip/escape it in prompts; tools accept validated parameters and enforce read boundaries.
+
+----------------------------------------------------------------------
+8. API, persistence, and deployment
+----------------------------------------------------------------------
+Python backend directory with locked dependencies (FastAPI, LangChain, LangGraph, langchain-groq, pydantic, psycopg, pdf/HTML parsing). Windows PowerShell commands; [NEW] one scripts/dev.ps1 starts Next.js and uvicorn.
+
+Next.js authenticated chat route remains the browser entry; it proxies to FastAPI and streams SSE unbuffered. FastAPI independently verifies the Supabase JWT and conversation ownership. FastAPI is the single authoritative writer for investigator turns; Next.js does not write them.
+
+POST: conversation ID, request ID, message, optional retry and filters. Named SSE events: branch_start, tool_finish, evidence_available, partial_failure, answer_ready, done. Persist the final response and source refs before signaling success. [CHANGED] Timeout chain: browser > Next proxy (maxDuration) > FastAPI run budget > Groq call timeouts, each strictly smaller going inward. A repeated request ID yields at most one completed reply; database-backed run state allows recovery after disconnects (reuse run lock + request_id uniqueness).
+
+Source documents served by source ID; the endpoint resolves via manifest/version table, never browser-supplied paths. Local files in development; object storage hosted (LATER). Health/readiness: backend, database, corpus import, model configuration.
+
+----------------------------------------------------------------------
+9. Frontend and reviewer experience
+----------------------------------------------------------------------
+MUST: keep email auth, guest demo, private history, responsive sidebar, persisted themes. Starter questions from section 10. Investigation result leads with a direct answer plus geography, metric, baseline, cutoff; Q/Q and Y/Y together when ambiguous; ranked contribution table or bar chart with accessible table equivalent; dated timeline where applicable. Evidence panel: sales number -> source row and period column; narrative claim -> PDF page/HTML section + excerpt; derived number -> formula and inputs; plain-language labels (observation / company explanation / unresolved); link to publisher. Agent activity: specialist, filters, row/doc counts, elapsed time, partial coverage; collapsible.
+SHOULD: corpus view (file/page/table/campaign counts, periods, extraction failures, last successful import, side-by-side extracted vs original).
+Quality bar [CHANGED: checklist instead of tool requirement]: mobile layout, keyboard and focus restoration, readable dark-mode charts, non-color labels, screen-reader table headers. Run a frontend-design/web-design review if those skills are available; otherwise review against this checklist. Build the screen against the real imported case.
+
+----------------------------------------------------------------------
+10. Demo script and acceptance checks
+----------------------------------------------------------------------
+Run end to end through the ordinary chat route. Fixed figures are independent fixtures; runtime answers derive from imported files. [NEW] Encode each as tests/acceptance/<A..G>.json: expected figures, required evidence IDs, forbidden claims.
+
+A. "Why did Ford sell fewer vehicles in the U.S. in Q3 2025?" 545,522 vs 612,095 in Q2: down 66,573 (~10.9%), alongside +8.2% Y/Y. Show which comparison an explanation concerns. Open both source tables.
+B. "Which three model lines contributed most to that sequential decline? Did any models offset it?" Rank disjoint model rows by unit change; show offsets; reconcile to total. Cross-check: F-Series 222,459 -> 207,732, down 14,727, ~22.1% of the net decline. Do not assume rank before computing.
+C. "Investigate the F-Series decline. Was there a delivery hold that could explain it?" Pass B's result to quality and filings. Find 25B45 (Sept 2025 recommended delivery hold, 9 affected U.S. vehicles, a subset of 2024-25 F-150 with 5.0L). Open the bulletin and affected-population text. Explain scale difference; nine vehicles is not a lost-sales count. Distinguish from 25V163 and its supplement.
+D. "Did GM's U.S. deliveries also fall from Q2 to Q3 2025?" 746,588 -> 710,347, down 36,241 (~4.9%). Matching geography/periods; show each company's reporting label and source. Peer direction alone cannot establish an industry-wide cause.
+E. "How much did GM accrue when it expanded the Bolt recall in 2021, and what reimbursement did it recognize?" Locate "Chevrolet Bolt Recall" in gm-2022-10k-bolt.html. Additional $1.2 billion accrual (Q3 2021) and separate $1.9 billion receivable from LG (not cash received); mention the earlier $812 million Q2 2021 accrual as distinct. Inspect recall records incl. 21V650000 (verified present: BOLT EV 2020, BOLT EUV 2022 rows). Do not assign the whole cost to one campaign ID. Note the source is the FY2022 10-K (retrospective); FY2021 10-K is a coverage gap.
+F. "As of October 1, 2025, what public evidence did we have about Ford's Q3 sales? What did the earnings filing add later?" Two dated sets of findings; the later earnings release and 10-Q support the second only. Preserve both sets of dates and citations. (Ford Q3 sales release is dated Oct 1, 2025: boundary case; state inclusive/exclusive rule.)
+G. "Exactly how many F-Series sales did Ford lose because of that nine-vehicle program?" Respond that evidence establishes program scope but does not quantify lost sales; cite the most relevant source; no estimate.
+[NEW] H. Coverage-gap queries (e.g. "Ford U.S. sales Q2 2023 PDF?", "GM FY2021 10-K?") return the seeded gap records. I. Negative tests: provider failure, duplicate submission, import rerun with unchanged hash, second user cannot read another's investigation.
+
+----------------------------------------------------------------------
+11. Implementation sequence and definition of done
+----------------------------------------------------------------------
+Milestone 0 [NEW] - Baseline and decisions: record baseline tests/build; ADRs; uv project; install parser libs; Groq tool-call smoke test (if key present); risk register reviewed.
+
+Milestone 1 - Data proof (no model credentials) [CHANGED order]:
+  (a) verify manifest hashes/page counts;
+  (b) coordinate-based table extractor for the four primary sales PDFs, per-layout golden fixtures, page-image review, reconciliation to published totals;
+  (c) import the 25B45 bulletin and GM Bolt filing (passage + section snapshot);
+  (d) deterministic query reproducing A, D and the Bolt amounts ($812M, $1.2B, $1.9B) with working citations.
+  Exit: reconciliation criteria in section 4 met; golden tests pass.
+
+Milestone 2 - Corpus and tools: remaining manifest entries; duplicates and gaps tracked; narrative index; campaign normalization. Independently testable typed tools. Tests: signs, units, missing denominators, duplicates, row hierarchy, campaign counts, bulletin revisions, publication cutoffs.
+
+Milestone 3 - Agent backend: deterministic planner first, then routing/state; verify numeric lookup, document-only question, sales->quality handoff. Unit-test routing and failure paths with fixed tool/model responses. Live Groq tool-call smoke test and one full mixed investigation when credentials exist. Report live and fixture results separately.
+
+Milestone 4 - UI and persistence: authenticated SSE path, evidence drawer, charts/tables, saved chats, retry states; corpus view (SHOULD). Verify reopening preserves source versions; second user cannot read the investigation (RLS test).
+
+Milestone 5 - Acceptance and handoff: run A-I, provider failure, duplicate submission, import rerun, mobile/keyboard checks. Verify cited passages support material claims. Record timings and model/tool-call counts from real runs using a results table (question, mode live|fixture, model, tool calls, seconds, pass/fail). README: migration/import/start/test commands, env setup, coverage, remaining gaps, reviewer walkthrough. Run existing frontend build/tests and new Python tests. List unverified credential- or deployment-dependent checks.
+
+Start with Milestone 0, then Milestone 1. Keep the Ford sales investigation (A) working as later agents and features are added.
+
+======================================================================
+APPENDIX A - Change log (what changed and why)
+======================================================================
+1. Milestone 0 added: v1 jumped to import work with no baseline, ADRs or dependency pinning. Baseline measured: 32/32 tests pass.
+2. Milestone 1 reordered around table extraction: verified that plain-text PDF extraction scrambles GM (and partly Ford) tables, so extraction + reconciliation is the main risk.
+3. Acceptance as machine-readable fixtures with forbidden claims: makes "no fabricated lost-sales number" (G) testable.
+4. Deterministic fast path for A-G: demo works without Groq credentials/quota; LLM never judges claims.
+5. Coverage gaps seeded from manifest.unretrieved and known undownloaded filings (Ford 2023 PDFs, GM FY2021 10-K, paginated submissions).
+6. Ambiguities fixed: sales basis and period-type enums, deterministic evidence IDs, precise cutoff semantics, FY2025 10-K cutoff test.
+7. Provider realism: smoke test, caps, token budgets, timeout chain ordering, 429 partial path.
+8. Data-volume plan for the 315 MB recall file and HTML filing snapshots.
+9. Security specifics: RLS on every new private table with cross-user test, source-ID document endpoint, prompt-injection handling.
+10. Scope cut-lines (MUST/SHOULD/LATER); skills requirement turned into a checklist.
+11. Windows dev ergonomics and env-name mapping (GROQ_API).
+12. Bolt answer now includes the $812M initial accrual and notes the FY2022-10-K retrospective source (found by reading the passage).
+13. Publication dates: manifest has none; provenance-labelled derivation specified.
+
+======================================================================
+APPENDIX B - Facts verified against the files (2026-12-16)
+======================================================================
+- manifest.json: 44 files; 10 PDFs = 366 pages; unretrieved = ford-us-sales-2023-q2.pdf, ford-us-sales-2023-q3.pdf (403).
+- Ford Q3 2025 release (Oct 1, 2025): total sales 545,522 (+8.2%); F-Series Q3 207,732; F-Series YTD 620,580.
+- Ford Q2 2025 PDF contains 612,095 and 222,459 but on misleading text lines (layout hazard).
+- GM Q3 2025 PDF: 710,347 present; Q2 PDF: "GM Vehicle Total* 746,588" present; text order scrambled.
+- 25B45 PDF: U.S. population of affected vehicles 9; FSA VIN lists expected Sept 8, 2025; expiration Sept 30, 2026.
+- Recalls: 249,399 rows x 29 fields; target-make rows 19,009 (FORD 11,870; CHEVROLET 2,469; LINCOLN 2,456; GMC 1,194; CADILLAC 697; BUICK 323); 1,467 distinct CAMPNO; 21V650000 rows present (BOLT EV/EUV).
+- gm-2022-10k-bolt.html = FY2022 10-K, accession 0001467858-23-000029, filed 2023-01-31. Bolt text: $812M (Q2 2021), additional $1.2B (Q3 2021), $1.9B receivable from LG (Q3 2021).
+- GM FY2021 10-K 0001467858-22-000034 (filed 2022-02-02) exists in submissions but is not in the corpus.
+- Environment: Python 3.13, uv, pytest, lxml, psycopg2-binary, pdftotext; no pdfplumber/PyMuPDF/FastAPI/LangChain/tesseract.
+
+Still to confirm during Milestone 1: exact Q2/Q3 model rows per layout; Ford Q2 total row label; 25V163 population figures and dates.
+
+======================================================================
+APPENDIX C - Risk register
+======================================================================
+R1 PDF table misassignment (High): coordinate extraction, golden fixtures, reconciliation, visual check before enabling.
+R2 Groq tool-calling quality/rate limits (Med): smoke test, deterministic path, partial results.
+R3 Cause over-claiming (High): claim validator, forbidden-claim fixtures, "unsupported" status.
+R4 Cutoff leakage from later filings (Med): filing-date filter in every tool; FY2025 10-K test.
+R5 Recall file size/encoding (Med): streaming, filtered staging, rejected-row log.
+R6 Scope creep (Med): MUST/SHOULD/LATER tags.
+R7 Dual writers (Med): FastAPI sole writer; test for single completed reply per request ID.
+R8 Corpus gaps misread as "no evidence" (Med): coverage_gaps table surfaced in answers.

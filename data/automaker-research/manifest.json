@@ -1,0 +1,400 @@
+{
+  "verified_utc": "2026-12-16T05:11:43.633425+00:00",
+  "files": [
+    {
+      "file": "ford-us-sales-2025-q2.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2025/Jul/01/Ford-U-S-Q2-2025-Sales-Release.pdf",
+      "bytes": 174353,
+      "sha256": "6218d1701311b1f9c83ce314287f81a24fc25ee70e2ded7d1716f3ed5a7857ab",
+      "pages": 6
+    },
+    {
+      "file": "ford-us-sales-2025-q3.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2025/Oct/01/Ford-U-S-Q3-2025-Sales-Release.pdf",
+      "bytes": 353341,
+      "sha256": "baab0d90483093c0fda8b4f76f0b8ba5d6f77a76d573f1676c19563e5a00dd85",
+      "pages": 6
+    },
+    {
+      "file": "gm-us-deliveries-2025-q2.pdf",
+      "url": "https://investor.gm.com/static-files/069187d9-2ee5-4a06-8bd6-1312d16e1991",
+      "bytes": 107027,
+      "sha256": "942b146e5062af60b234aa11848bd564c4e3512ce9d7be0b9d3778583c09d8a6",
+      "pages": 1
+    },
+    {
+      "file": "gm-us-deliveries-2025-q3.pdf",
+      "url": "https://investor.gm.com/static-files/4a820f0a-e3f9-49c7-bb5f-c9484c9eeda4",
+      "bytes": 138399,
+      "sha256": "767041353e6052c0ae1e8e6cbc58bf40705ce7bc29fa8c22b8abbb5323495c9e",
+      "pages": 1
+    },
+    {
+      "file": "ford-us-sales-2024-q3.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2024/Oct/02/ford-u-s-q3-2024-sales-release.pdf",
+      "bytes": 543461,
+      "sha256": "d8c8ce12caf59d9e0566be781387cfe3318e3c878b610ef6d77675dd01bb0f76",
+      "pages": 6
+    },
+    {
+      "file": "ford-2025-q2-10q.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_financials/2025/q2/Ford-Q2-2025-10-Q-Report.pdf",
+      "bytes": 823711,
+      "sha256": "34bf87f9e18e13b6cae9d5cd26e0506174a12a155131c082acb26c031c86ad5d",
+      "pages": 74
+    },
+    {
+      "file": "ford-2025-q3-10q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000186/f-20250930.htm",
+      "bytes": 3062274,
+      "sha256": "9ced9defae903d92180fe27dd99b8c2a746e3fdd1c90db963e8487b39b4b3b8e"
+    },
+    {
+      "file": "ford-2025-q3-earnings.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000185/exhibit99tooctober232025.htm",
+      "bytes": 56458,
+      "sha256": "e84830176d40a978a85b33f4f07ecd30f2f7b44ffc24fd5de553f5584cb2abc2"
+    },
+    {
+      "file": "ford-2024-annual.pdf",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000110465925029103/tm259451d1_ars.pdf",
+      "bytes": 7716854,
+      "sha256": "9b4a74ac0a3395513e239084d9b1d7f5f45e481611d9dbfefe1014f3b77c6cb8",
+      "pages": 226
+    },
+    {
+      "file": "ford-companyfacts.json",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000037996.json",
+      "bytes": 3776300,
+      "sha256": "a572be781d554ea39f47c7b478d31b137f91b87d769f044ce2cb922ac7d36189"
+    },
+    {
+      "file": "ford-submissions.json",
+      "url": "https://data.sec.gov/submissions/CIK0000037996.json",
+      "bytes": 162054,
+      "sha256": "5b16029114677171e47f0988a8afddd9f0e5ca06d48f4575214a3ebc57253867"
+    },
+    {
+      "file": "gm-companyfacts.json",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467858.json",
+      "bytes": 3661164,
+      "sha256": "e62161d8f058c3b37c42fd90f779e6bf9945a54c71e384e3e6a3ddab68fc6c49"
+    },
+    {
+      "file": "gm-submissions.json",
+      "url": "https://data.sec.gov/submissions/CIK0001467858.json",
+      "bytes": 164275,
+      "sha256": "e9e14733db40b3a41c9a79a76d81c405181f40d625a073f9c2ba91b88306c4ed"
+    },
+    {
+      "file": "recalls-post-2010.zip",
+      "url": "https://static.nhtsa.gov/odi/ffdd/rcl/FLAT_RCL_POST_2010.zip",
+      "bytes": 15116610,
+      "sha256": "ae0f5f3186261a7364921e47d8fd76ea9379e1c13148c56a60c1818e1b2e55de"
+    },
+    {
+      "file": "recall-fields.txt",
+      "url": "https://static.nhtsa.gov/odi/ffdd/rcl/RCL.txt",
+      "bytes": 3053,
+      "sha256": "3438cc7e4131efa401dfe6437dbe035607e092c129155dfb411d459d58802203"
+    },
+    {
+      "file": "ford-25V163-5441.pdf",
+      "url": "https://static.nhtsa.gov/odi/rcl/2025/RCMN-25V163-5441.pdf",
+      "bytes": 1377080,
+      "sha256": "8e5fc4df2df1195b69c4ddb27a2a7a35a5eeefa552766b2d1e29fe913fd390f7",
+      "pages": 19
+    },
+    {
+      "file": "ford-25V163-9538.pdf",
+      "url": "https://static.nhtsa.gov/odi/rcl/2025/RCMN-25V163-9538.pdf",
+      "bytes": 313529,
+      "sha256": "33b842c111cef43fb5f224af049ce90d9dd3404e4f311de4d88cb1fee47ac40d",
+      "pages": 12
+    },
+    {
+      "file": "ford-25B45-delivery-hold.pdf",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11023855-0001.pdf",
+      "bytes": 397260,
+      "sha256": "5dbc5c56708076e25be5dc83f4fe2c545d4ad67b7db09711e2b471eabb66aa88",
+      "pages": 15
+    },
+    {
+      "file": "gm-2022-10k-bolt.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785823000029/gm-20221231.htm",
+      "bytes": 5170023,
+      "sha256": "a192cc7fcbcf58be3d03cf07498849d2b45350abb2bd15864d4f2fc0b7f27188"
+    },
+    {
+      "file": "ford-2025-12-31-10-k.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000015/f-20251231.htm",
+      "bytes": 5281981,
+      "sha256": "057ad0cf30b4d3e2a0cc2fe15ad53ffccdd4bed97a05e1c7e7961d3f941f8b7a"
+    },
+    {
+      "file": "ford-2025-06-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000147/f-20250630.htm",
+      "bytes": 2967306,
+      "sha256": "ae1cca89209a19c83018b43d98e51da42a5bfd63b9581452daf698be90385dac"
+    },
+    {
+      "file": "ford-2025-03-31-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000072/f-20250331.htm",
+      "bytes": 2364372,
+      "sha256": "ff942ea7db24d07a13d58ca0e517d9bb1a7cae8b9282a8e42549000732385c7c"
+    },
+    {
+      "file": "ford-2024-12-31-10-k.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000013/f-20241231.htm",
+      "bytes": 5506261,
+      "sha256": "d9542d19379747e25417343c1623957d1a4fb1ccb4fc7f92f3f16796434665ec"
+    },
+    {
+      "file": "ford-2024-09-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000185/f-20240930.htm",
+      "bytes": 3102122,
+      "sha256": "cc9c0d69852523ad02317d216fe6ce0fe81926dfbddee3131b5eef92d84d1adf"
+    },
+    {
+      "file": "ford-2024-06-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000144/f-20240630.htm",
+      "bytes": 3028545,
+      "sha256": "c1fda73a4a52eac62e1fb829488adc64c39289f9d4297b4abde7c65276423f3b"
+    },
+    {
+      "file": "ford-2024-03-31-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000075/f-20240331.htm",
+      "bytes": 2449457,
+      "sha256": "1e64023107ba99ff6b7510f1b0cbf04cf7d8e7ccdb29c1b0e51a4140f7fe2ad2"
+    },
+    {
+      "file": "ford-2023-12-31-10-k.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000009/f-20231231.htm",
+      "bytes": 5531653,
+      "sha256": "576acf028993c034236d2b04c7071544afa1769d5846130a48c2702266e08dda"
+    },
+    {
+      "file": "ford-2023-09-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799623000068/f-20230930.htm",
+      "bytes": 3148678,
+      "sha256": "cabba870eea3918d69d347b75d034212f78606334fea2de3fbb674f6bccace84"
+    },
+    {
+      "file": "ford-2023-06-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799623000050/f-20230630.htm",
+      "bytes": 3105378,
+      "sha256": "011358f7dac752525bdc3221725c27f63c3f09629347d50d604b5f6d790311b7"
+    },
+    {
+      "file": "ford-2023-03-31-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799623000029/f-20230331.htm",
+      "bytes": 3150815,
+      "sha256": "36c80631d277d40ccd9e550417d98dd8f12f0bdc204c87f0dc3605ba4c0e4b9f"
+    },
+    {
+      "file": "gm-2025-12-31-10-k.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785826000013/gm-20251231.htm",
+      "bytes": 4120210,
+      "sha256": "8af0f83e877a2b84f3d6a6089243c3fd594511fc813c06fe8c11ebbcbaccaeec"
+    },
+    {
+      "file": "gm-2025-09-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785825000143/gm-20250930.htm",
+      "bytes": 3098073,
+      "sha256": "027dadd1c08ae5ee024b01fc33c6d66a301c62c287d272aa1f71e17f614725bc"
+    },
+    {
+      "file": "gm-2025-06-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785825000121/gm-20250630.htm",
+      "bytes": 3057279,
+      "sha256": "e030567a2c9d3eeb783c0565723e40d2d8bb3fae90252953e9241b3825c9eb43"
+    },
+    {
+      "file": "gm-2025-03-31-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785825000096/gm-20250331.htm",
+      "bytes": 2408621,
+      "sha256": "090852e151bae065de4e6052a0e4c6a3da491ff7ed03407b185278609bbe3138"
+    },
+    {
+      "file": "gm-2024-12-31-10-k.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785825000032/gm-20241231.htm",
+      "bytes": 4153591,
+      "sha256": "6ae72e97f19487049130b7c4d0da92221887ccd63b9a30ff7466e9de8f4be73e"
+    },
+    {
+      "file": "gm-2024-09-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785824000117/gm-20240930.htm",
+      "bytes": 3060401,
+      "sha256": "a7da78d37828467099b1ded2f5b80c2910e967c5ddf0d805930ec12b0c32bf07"
+    },
+    {
+      "file": "gm-2024-06-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785824000102/gm-20240630.htm",
+      "bytes": 2993078,
+      "sha256": "7ceef046bee7326b034f8fc85a23a0dc2ef46e7f661898d634c19b76c7f29616"
+    },
+    {
+      "file": "gm-2024-03-31-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785824000076/gm-20240331.htm",
+      "bytes": 2324816,
+      "sha256": "18450356153244298a2a718b1584eb623c7a46193d62494c65fd328658ece0f9"
+    },
+    {
+      "file": "gm-2023-12-31-10-k.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785824000031/gm-20231231.htm",
+      "bytes": 4035754,
+      "sha256": "2c86d8f7d07a02242f027d54be266026bb0b892dd3114d0715710b24c0ad37d0"
+    },
+    {
+      "file": "gm-2023-09-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785823000107/gm-20230930.htm",
+      "bytes": 3143085,
+      "sha256": "0cf96e8358a9922352cdd78c55473da7dc6a65cd120226a62f334f0d5d7a14dc"
+    },
+    {
+      "file": "gm-2023-06-30-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785823000098/gm-20230630.htm",
+      "bytes": 3067179,
+      "sha256": "2918e0bea8245bee63c02d5a3592f18c69e046a954a6fe5a60852d6dc24aa524"
+    },
+    {
+      "file": "gm-2023-03-31-10-q.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785823000075/gm-20230331.htm",
+      "bytes": 2910039,
+      "sha256": "cce77723c11421129ef90757d4585ddc4e9e36cba444e7f96581b6f24a834ccb"
+    },
+    {
+      "file": "ford-us-sales-2023-q2.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799623000042/exhibit99tojuly62023ford.htm",
+      "bytes": 9825,
+      "sha256": "419ebfd37bc2e93b6561b9e563e6e4bb85849981b567bba355d6f2bf741899f5"
+    },
+    {
+      "file": "ford-us-sales-2023-q3.html",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799623000059/exhibit99q32023salesrele.htm",
+      "bytes": 10292,
+      "sha256": "649d78a5fb87f0f926185c54f1f2d111b47a6f21ff2ffa7c65e189c51c6ccd33"
+    },
+    {
+      "file": "ford-us-sales-2023-q3.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2023/Oct/04/q3-2023-sales-final.pdf",
+      "bytes": 241582,
+      "sha256": "019cc3c752004da355a5cb95cefa03946bd543aca5e49ae5e8aae0a87a1fad60",
+      "pages": 6
+    },
+    {
+      "file": "ford-us-sales-2023-q4.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2024/Jan/04/q4-2023-sales-final.pdf",
+      "bytes": 406804,
+      "sha256": "4446364e40734a44ec6f8dc4f15e48eab13249f5d8565dfcaeae7c171694f5bf",
+      "pages": 6
+    },
+    {
+      "file": "ford-us-sales-2024-q1.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2024/Apr/03/q1-2024-sales-final.pdf",
+      "bytes": 773341,
+      "sha256": "43da82cc2ddd5b44c6a68e792815cd8e98093db4f64da8215b9fa309bb6bbd55",
+      "pages": 6
+    },
+    {
+      "file": "ford-us-sales-2024-q2.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2024/Jul/03/q2-2024-sales-final.pdf",
+      "bytes": 1036998,
+      "sha256": "da22992ccb47b5456ca6476b56e9729d48b5b712430def84ff0a82ac438e4ef5",
+      "pages": 9
+    },
+    {
+      "file": "ford-us-sales-2024-q4.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2025/Jan/03/Ford-U-S-Q4-2024-Sales-Release.pdf",
+      "bytes": 771190,
+      "sha256": "53bfba6ebbde4ea819e0ff4a871eded93a37ea36f6526d72041194b39131e671",
+      "pages": 6
+    },
+    {
+      "file": "ford-us-sales-2025-q1.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2025/Apr/01/Ford-U-S-Q1-2025-Sales-Release.pdf",
+      "bytes": 585745,
+      "sha256": "034fdac6ab78afe2cc1750cb7a43e9ca3de928d9331ae0f0e43aebe137bdef5e",
+      "pages": 6
+    },
+    {
+      "file": "ford-us-sales-2025-q4.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2026/Jan/06/Ford-U-S-Q4-2025-Sales-Release.pdf",
+      "bytes": 349690,
+      "sha256": "37f091cc1eec02f5fd33e7d5ebfc47a2de2aa769d68eadf76090d14ab35b808e",
+      "pages": 8
+    },
+    {
+      "file": "ford-us-sales-2026-q1.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2026/Apr/02/Ford-U-S-Q1-2026-Sales-Release.pdf",
+      "bytes": 351808,
+      "sha256": "d8ae71f5a52eb57d28fce0a519f4f71b3c5402df86a4b06687a33f774f9edfbd",
+      "pages": 7
+    },
+    {
+      "file": "ford-us-sales-2026-q2.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2026/Jul/02/Ford-U-S-Q2-2026-Sales-Release.pdf",
+      "bytes": 465314,
+      "sha256": "98c8330dcffc35794a45459b45c8e62b992b0538bd03ed2977017a7899909b45",
+      "pages": 8
+    },
+    {
+      "file": "ford-us-sales-2026-q3.pdf",
+      "url": "https://s205.q4cdn.com/882619693/files/doc_news/2026/Oct/02/Ford-U-S-Q3-2026-Sales-Release.pdf",
+      "bytes": 456405,
+      "sha256": "e267f97257605a6ab360ef5a3834af1a5e1f3569e4ff49678281db54c57d3eed",
+      "pages": 10
+    },
+    {
+      "file": "Ford-Q1-2021-Sales-Release-Final.pdf",
+      "url": null,
+      "bytes": 527900,
+      "sha256": "030b9e303e93bd19127107b9fbb0d350d3584aae1872883f4545e49457d65b61",
+      "pages": 4,
+      "provenance": "user-supplied file placed in the corpus folder"
+    },
+    {
+      "file": "Ford-May-2021-Sales-Release-Final.pdf",
+      "url": null,
+      "bytes": 564327,
+      "sha256": "804420ae15028039394440a3cdbad6fe00515f80cad4fe0b6c0df1cf4ba6b76a",
+      "pages": 4,
+      "provenance": "user-supplied file placed in the corpus folder"
+    },
+    {
+      "file": "2023-Ford-Annual-Report.pdf",
+      "url": null,
+      "bytes": 16761307,
+      "sha256": "e2f1b572134120f442cb6ddee36622037df80cdbe0583919592c11fba81c812b",
+      "pages": 214,
+      "upload": {
+        "company": "ford",
+        "doc_kind": "filing",
+        "reporting_period": "2023",
+        "publication_date": null,
+        "original_name": "2023-Ford-Annual-Report.pdf"
+      }
+    },
+    {
+      "file": "August-Sales-Release-FINAL.pdf",
+      "url": null,
+      "bytes": 406264,
+      "sha256": "11f6a1e5d54aa92ac5a711787a161270de9e212ed822f292ae228cff694f4eee",
+      "pages": 4,
+      "upload": {
+        "company": "ford",
+        "doc_kind": "sales_release",
+        "reporting_period": "2022",
+        "publication_date": null,
+        "original_name": "August-Sales-Release-FINAL.pdf"
+      }
+    }
+  ],
+  "unretrieved": [
+    {
+      "file": "ford-us-sales-2023-q2.pdf",
+      "url": "https://media.ford.com/content/dam/fordmedia/North%20America/US/2023/07/06/Q2%202023%20Sales%20Final.pdf",
+      "error": "403 Client Error: Forbidden for url: https://media.ford.com/content/dam/fordmedia/North%20America/US/2023/07/06/Q2%202023%20Sales%20Final.pdf"
+    }
+  ]
+}

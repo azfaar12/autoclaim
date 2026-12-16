@@ -1,0 +1,78 @@
+{
+ "ford-us-sales-2025-q3.pdf": {
+  "Total vehicles": {
+   "q_cur": 545522,
+   "q_prev": 504039,
+   "ytd_cur": 1658908
+  },
+  "F-Series": {
+   "q_cur": 207732,
+   "q_prev": 198429,
+   "ytd_cur": 620580
+  },
+  "Edge": {
+   "q_cur": 0,
+   "q_prev": 9733
+  },
+  "Transit Connect": {
+   "q_cur": 0,
+   "q_prev": 1354
+  }
+ },
+ "ford-us-sales-2025-q2.pdf": {
+  "Total vehicles": {
+   "q_cur": 612095,
+   "q_prev": 536050
+  },
+  "F-Series": {
+   "q_cur": 222459,
+   "q_prev": 199463
+  },
+  "Maverick": {
+   "q_cur": 48041
+  }
+ },
+ "gm-us-deliveries-2025-q3.pdf": {
+  "GM Vehicle Total": {
+   "q_cur": 710347,
+   "q_prev": 659601,
+   "ytd_cur": 2150298
+  },
+  "Silverado EV": {
+   "q_cur": 3940
+  },
+  "TOTAL Silverado": {
+   "q_cur": 142813
+  },
+  "Equinox": {
+   "q_cur": 73694
+  },
+  "Chevrolet Total": {
+   "q_cur": 458189
+  }
+ },
+ "gm-us-deliveries-2025-q2.pdf": {
+  "GM Vehicle Total": {
+   "q_cur": 746588,
+   "q_prev": 696086
+  },
+  "TOTAL Silverado": {
+   "q_cur": 159537
+  }
+ },
+ "ford-us-sales-2024-q3.pdf": {
+  "Total vehicles": {
+   "q_cur": 504039,
+   "q_prev": 500504,
+   "ytd_cur": 1548172
+  },
+  "F-Series": {
+   "q_cur": 198429,
+   "q_prev": 190477
+  },
+  "EcoSport": {
+   "q_cur": 0,
+   "q_prev": 0
+  }
+ }
+}

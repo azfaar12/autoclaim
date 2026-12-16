@@ -1,0 +1,22 @@
+node_modules
+.next
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+data-cache
+
+# Python backend
+backend/.venv/
+backend/*.log
+backend/**/__pycache__/
+backend/.pytest_cache/
+
+*.log
+dev.log
+backend/.env
+.venv/
+__pycache__/
+.pytest_cache/
+data/automaker-research/chat-*
+.claude/
