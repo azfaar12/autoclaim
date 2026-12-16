@@ -20,3 +20,7 @@ __pycache__/
 .pytest_cache/
 data/automaker-research/chat-*
 .claude/
+
+# Corpus documents are not redistributed; manifest.json (names, sources, checksums) stays tracked
+data/automaker-research/*
+!data/automaker-research/manifest.json
