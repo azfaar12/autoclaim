@@ -7,8 +7,6 @@
 An evidence-first chatbot for investigating Ford and GM U.S. sales, NHTSA recalls and SEC filings.
 Every number links to the source page it came from, calculations are shown, and anything the documents cannot establish is labelled as such.
 
-<img src="docs/media/demo-ask.gif" alt="Asking why Ford sold fewer vehicles in Q3 2025: live progress, then a verified answer" width="820">
-
 </div>
 
 ---
