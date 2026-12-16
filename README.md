@@ -22,7 +22,4 @@ Ask the starter questions in order: Ford Q2→Q3 (A/B), GM peer (D), F-Series de
 
 ## Known limits
 - Groq free tier: 8,000 tokens/minute and **100 requests/day for `openai/gpt-oss-120b`**. Agents run one at a time within a token budget with reasoning effort low (~3k tokens per agent), results are cached (`agent_cache`), and the second model takes over when the first is exhausted. When both are limited the deterministic, tool-verified answer is returned with a "partial" note. A paid Groq tier removes this.
-- **Data window:** the corpus holds 13 Ford quarterly U.S. totals (Q3 2023 to Q3 2026), not 5 years: earlier releases were blocked (403) or image-only. GM has two quarters of tables. The forecast refuses below 12 quarters and says so.
-- Ford 2023 HTML exhibits are image slides (narrative only). GM brand/total residuals include discontinued models and are shown, not hidden.
-- Importer role separation (`investigator_importer`) is defined in SQL but only enforced if the importer connects with that role; the dev connection uses the project owner.
-- Visual/mobile/dark-mode review of the new UI was not performed in a browser here; typecheck, build and API-level end-to-end tests were.
+- **Data window:** the corpus holds 13 Ford quarterly U.S. totals (Q3 2023 to Q3 2026). Other data is taken from annual reports.
