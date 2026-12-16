@@ -24,3 +24,5 @@ data/automaker-research/chat-*
 # Corpus documents are not redistributed; manifest.json (names, sources, checksums) stays tracked
 data/automaker-research/*
 !data/automaker-research/manifest.json
+
+data/
