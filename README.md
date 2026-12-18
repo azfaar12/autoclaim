@@ -18,7 +18,7 @@ Every number links to the source page it came from, calculations are shown, and 
 | **Verified answers** | Numbers come from typed tools over parsed sales tables, recall records and filings. A validator checks each claim in code before it is shown. |
 | **Streaming summary** | A model writes a short plain-language summary and streams it. Every figure in it is checked against the verified result, and the summary is discarded if one does not match. |
 | **Source viewer** | Click any `[n]` to open the exact PDF page with the extracted row highlighted. |
-| **Ad hoc questions** | Questions the fixed question types do not cover are answered from a read-only query over the figures and a search of the filing text, with the query and quotes shown. |
+| **Ad hoc questions** | Questions the fixed question types do not cover are answered from a read-only query over the figures and a search of the filing text. The query sits under the table, and sales figures link to their source page as findings. |
 | **Your own documents** | Add a document to the shared corpus, or attach one to a single chat so only that chat can read and cite it. |
 | **Honest gaps** | A coverage page shows which quarters and sources are in the corpus, which are missing, and why. |
 | **Forecasts** | A transparent seasonal projection with backtest error. It is always labelled an estimate, never a measured fact. |
@@ -134,10 +134,10 @@ Follow-up messages such as "what about 2024?" are completed from the last three 
 For questions the fixed routes cannot answer. The model sees five curated views in an `analytics` schema (`sales_figures`, `annual_us_sales`, `recall_campaigns`, `recall_vehicles`, `documents`) and writes one SELECT. Application code then:
 
 1. parses it with `sqlglot`: one statement, SELECT only, `analytics` views only, no risky functions;
-2. runs it on a read-only connection with a 6 second timeout and a 100 row cap;
-3. shows the result with the query beside it.
+2. runs it on a read-only connection as the `analytics_reader` database role (which can read only those views), with a 6 second timeout and a 100 row cap;
+3. shows the result with the query under the table.
 
-Chat-private documents are excluded by the views themselves. Results are labelled as derived, since their rows are not individually linked to a source page. `SQL_AGENT=0` turns it off.
+Chat-private documents are excluded by the views themselves. Sales figures carry their source reference, which is checked against the database, so each one (up to 10) becomes a finding that opens the source page. Other results, such as recall counts, are labelled as derived because their rows are not linked to a page. `SQL_AGENT=0` turns it off.
 
 ### Data model
 
@@ -198,21 +198,22 @@ Secrets stay on the server. The browser never sees `DATABASE_URL` or `GROQ_API`.
 
 ### The corpus
 
-The documents are **not** in this repository (`data/` is git-ignored): they are other companies' publications and are large. To rebuild the corpus:
+The documents are **not** in this repository: they are other companies' publications and are large. `data/` is git-ignored except `data/automaker-research/manifest.json`, the list of shared documents with their sources and checksums. Documents attached to a single chat are recorded in `manifest.uploads.json`, which is never committed. To rebuild the corpus:
 
 - `uv run python -m investigator.cli fetch` downloads the SEC filings and public sales releases, hash-verified against the manifest.
 - Some Ford media pages return 403 to scripts. Download those PDFs by hand and put them in `data/automaker-research/`.
+- Your own uploads cannot be re-downloaded: copy `data/automaker-research/` (including `manifest.uploads.json`) when moving to another machine.
 - You can also add any PDF or HTML from the UI (**Add to corpus**), and the app records the company, type, period and date you give as *entered by you*, not as facts from the document.
 
 ## Guardrails
 
-Input screening (length, control characters, prompt injection, investment advice), untrusted-document handling, claim validation (no causal wording without a cited cause), number checks on streamed text, per-agent tool and token budgets, read-only database access for tools, JWT re-verification with ownership checks, per-user rate limits and error redaction. The full table of risk, control and test is in [`docs/guardrails.md`](docs/guardrails.md).
+Input screening (length, control characters, prompt injection, investment advice), untrusted-document handling, claim validation (no causal wording without a cited cause), number checks on streamed text (every figure, year and quarter), per-agent tool and token budgets, read-only database access for tools and a database role limited to the analytics views for the SQL agent, corpus tables closed to the database API, JWT re-verification with ownership checks, per-user rate limits, and redaction of secrets in errors and logs. The full table of risk, control and test is in [`docs/guardrails.md`](docs/guardrails.md).
 
 ## Tests
 
 ```bash
 cd backend && PYTHONUTF8=1 uv run pytest -q      # unit + integration (DB tests skip without DATABASE_URL)
-npm test                                         # UI and tool tests
+npm test                                         # UI helper tests
 npm run typecheck && npm run build
 ```
 
@@ -233,7 +234,7 @@ backend/investigator/
   ingest/     catalog, importers, fetcher, upload
   db/         connection, migrations wrapper
 backend/alembic/                 schema revisions
-docs/                            guardrails, ADRs, acceptance results, process flows
+docs/                            architecture, guardrails, ADRs, codebase audit, acceptance results, process flows
 ```
 
 ## Known limits
@@ -242,7 +243,9 @@ docs/                            guardrails, ADRs, acceptance results, process f
 - **Data window:** Ford quarterly U.S. totals run from Q3 2023 to Q3 2026. Earlier years rely on partial releases and 10-K annual tables. GM deliveries cover 2024 Q2 to 2025 Q3. The coverage page shows every gap.
 - **Not established by the data:** lost sales caused by a delivery hold, dealer inventory, and causes that no document states. The app says so rather than guessing.
 - Deleting a chat deletes its uploaded documents completely: files, manifest entries, extracted text and cached findings. If a file cannot be deleted the chat is kept so you can retry. A background sweeper (every 6 hours and at startup; `ORPHAN_SWEEP=0` turns it off, `uv run python -m investigator.cli purge-orphans --dry-run` previews it) removes leftovers of chats that no longer exist.
-- Uploads are open to any signed-in user. Set `INGEST_ENABLED=0` to turn them off.
+- Uploads are open to any signed-in user, and only the uploader can see an import's status. Set `INGEST_ENABLED=0` to turn them off.
+- Chats created before the investigator (the older EconCompare chats) can no longer be opened; they show a notice and can be deleted.
+- The open security findings are listed in [`docs/codebase-audit.md`](docs/codebase-audit.md).
 
 ## Tech
 

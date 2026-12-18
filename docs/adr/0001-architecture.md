@@ -19,7 +19,7 @@
 # ADR 0004: Import safety
 
 - Import is atomic per source version keyed by (content hash, parser version); a failed file rolls back and the previous version stays current. Sales tables are served only when `review_status='verified'` (golden-checked against rendered pages).
-- Public-source tables are read-only for authenticated users via RLS; run tables are owner-only. The importer grants target the `investigator_importer` role; this environment connects through the pooler as the project owner, so role separation is a deployment step (see README).
+- Corpus tables (public sources included) are closed to the database API for `anon` and `authenticated` (migration 0010, see ADR 0007); only the backend reads them. Run tables are owner-only through RLS. The importer grants target the `investigator_importer` role; this environment connects through the pooler as the project owner, so role separation is a deployment step (see README).
 
 # ADR 0005: Alembic with raw-SQL revisions
 
@@ -31,4 +31,16 @@
 
 - The "next two years" answer is a computed estimate (`domain/forecast.py`): trailing four-quarter growth, same-quarter-last-year base, growth fading by half each year, bands from a rolling-origin backtest of the same method (never narrowing with the horizon, floor 4%).
 - It refuses with fewer than 12 contiguous quarters. Claims are labelled `projection`, never `measured`; the caveat (not guidance, not advice) is part of the headline.
-- The model only writes the explanatory summary; every number it may mention must already exist in the verified payload (`unverified_numbers`).
+- The model only writes the explanatory summary; every number it may mention must already exist in the verified payload (`unverified_numbers`, tightened in ADR 0007).
+
+# ADR 0007: Backend-only corpus, least-privilege SQL agent, strict number check
+
+- **Corpus closed to the database API.** The corpus tables had `using (true)` read policies, so any session, including a guest, could read every chat's private documents with the public key. Migration 0010 revokes `anon` and `authenticated` access to all of them and drops those policies. The backend (which bypasses RLS) is the only reader. Any new corpus table must be revoked the same way.
+- **SQL agent as its own role.** Migration 0011 creates `analytics_reader`, which can read only the `analytics` views. `run_sql` switches to it for every query (`set local role`), so a validator bypass still cannot reach other tables. The validator also allow-lists typed functions, not only unnamed ones.
+- **Strict number check.** `unverified_numbers` compares every figure (to the precision shown), spelled-out amounts, years and quarters with the verified payload and the question. Only whole numbers up to 10 with no unit pass as counts. A mismatch discards the summary and the verified text is shown.
+- **Why:** each of these closes a gap found in `docs/codebase-audit.md`; none changes what a correct answer looks like.
+
+# ADR 0008: Split manifest and linked SQL findings
+
+- `manifest.json` lists the shared corpus and is tracked in git, so a fresh clone knows what to fetch and can verify checksums. Chat attachments are recorded in `manifest.uploads.json`, which is never committed because it names chats and files.
+- General (SQL) answers ask for each sales figure's `evidence_id`; ids are checked against `sales_observations` before use, hidden from the table, and turned into up to 10 `measured` findings that open the source page. Recall and annual-total views have no per-row source, so those results stay labelled as derived.

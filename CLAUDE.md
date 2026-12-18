@@ -49,7 +49,7 @@ Before saying work is done: backend tests, `npm test`, `npm run typecheck` and `
 app/ components/ lib/            Next.js. UI under components/investigator/. API proxy under app/api/
 backend/investigator/
   api/        routes_investigations, routes_sources, routes_corpus, health
-  core/       config, auth (JWT/JWKS), guardrails, limits (Groq token budget)
+  core/       config, auth (JWT/JWKS), guardrails, limits (Groq token budget), logs (secret redaction)
   graph/      planner.py (rule-based routes), runner.py (LangGraph StateGraph)
   agents/     factory.py (model agents + claim validator), sql_agent.py
   domain/     builders.py (deterministic answers), answers.py, calc.py, evidence.py, forecast.py
@@ -57,14 +57,14 @@ backend/investigator/
   services/   investigation_service.py (the only writer of investigator turns), summary.py, cache.py
   ingest/     catalog.py, ingest.py, sales_pdf.py, narrative.py, recalls.py, annual.py, upload.py, fetch.py
 backend/tests/                   unit/, integration/, acceptance/
-docs/                            guardrails.md, adr/, media/ (README screenshots)
+docs/                            architecture.md, guardrails.md, codebase-audit.md (open findings), adr/, media/ (README screenshots)
 ```
 
 ## How a question flows
 
 `planner.plan()` picks a route → `graph/runner.py` runs coordinator → sales (deterministic builder, or the general agent for route `sql`) → optional Filings/Quality model agents → join → validate → `investigation_service` streams SSE events (`headline`, `token`, `summary_final`, `answer_ready`, `done`) and persists the payload. The UI (`components/investigator/chat.tsx`, `answer.tsx`) renders those events.
 
-Canned builders answer one story each. A question that names something outside that story (another model, powertrain, period or subject) must go to the general path: see `_outside()` and `_outside_q3_2025()` in `graph/planner.py`. When in doubt, route to `sql`. The general agent (`agents/sql_agent.py`) makes one model call that plans a SQL query over the analytics views and/or a filing text search; the summary model then gets the rows and quotes, and its figures are checked against them.
+Canned builders answer one story each. A question that names something outside that story (another model, powertrain, period or subject) must go to the general path: see `_outside()` and `_outside_q3_2025()` in `graph/planner.py`. When in doubt, route to `sql`. The general agent (`agents/sql_agent.py`) makes one model call that plans a SQL query over the analytics views and/or a filing text search; the summary model then gets the rows and quotes, and its figures are checked against them. The prompt asks for each sales figure's `evidence_id`; `sql_agent._build` checks the ids against `sales_observations` and turns up to 10 into linked findings. Recall and annual-total results stay unlinked and labelled as derived.
 
 Follow-ups: `graph/followup.py` completes a short message ("what about 2024?", "and the Mustang?") from the last three turns kept in the chat's saved state (`turns`, written by the server only). Rules run first and cost nothing; one small model call is made only when a message looks like a follow-up and no rule completed it. The result is screened like any question, may only use numbers already in the chat, and is shown to the user as "Understood as: …". Declined questions are not remembered.
 
@@ -93,7 +93,7 @@ Groq free tier: 8,000 tokens/minute and 100 requests/day on `openai/gpt-oss-120b
 ## Conventions
 
 - Python: type hints, small functions, no new heavy dependencies without a reason. On Windows edit files with UTF-8 (`io.open(..., encoding='utf-8', newline='')`).
-- TypeScript: strict. UI copy is plain, sentence case and user-facing: no internal names such as tool names or route ids in the interface.
+- TypeScript: strict. UI copy is plain, sentence case and user-facing: no internal names such as tool names or route ids in the interface. User-facing messages (answers, refusals, errors) do not use first person ("I"): write "The data for this question is not available", not "I couldn't find".
 - Design: system font, `--ease-sheet` easing for sheets and drawers, press feedback, and respect `prefers-reduced-motion`, `prefers-reduced-transparency` and `prefers-contrast`. One memorable element per screen; keep the rest quiet.
 - Stop only processes you started, by PID. Do not kill unrelated node or python processes.
 - Do not commit `.env`, logs, `data/`, or anything containing keys. Commit as the repository owner and do not add AI co-author trailers.
@@ -105,3 +105,5 @@ Groq free tier: 8,000 tokens/minute and 100 requests/day on `openai/gpt-oss-120b
 - A `Date.now()` in server-rendered markup causes hydration mismatches. Use event handlers or effects.
 - Do not reuse the Tailwind class name `collapse` for custom CSS (use `.fold`).
 - Ford media pages return 403 to scripts, so some releases must be added by hand.
+- Chats whose `kind` is not `investigator` (the old EconCompare chats) show a notice in `app/(app)/c/[id]/page.tsx`; `lib/chat/service.ts` keeps only `loadMessages`.
+- `chartSpec` in `components/investigator/charts.tsx` ignores columns that repeat one value, so a total beside every row is not offered as a chart series.

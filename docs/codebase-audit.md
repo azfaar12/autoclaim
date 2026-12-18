@@ -16,7 +16,7 @@ Date: 2026-12-18. Scope: the FastAPI backend, the Next.js app, the Supabase sche
 | 4 | Medium | Expensive endpoints have no per-user limit (page rendering, uploads) | Code-read |
 | 5 | Medium | Follow-up rules can repeat the previous question or change the wrong year | Verified |
 | 6 | Medium | In-memory limits and locks assume one server process | Code-read |
-| 7 | Low | Injection screen refuses legitimate questions and is easy to bypass | Verified; declined by decision |
+| 7 | Low | Injection screen refuses legitimate questions | Verified; declined by decision |
 | 8 | Low | Off-topic short messages spend a model request as "follow-ups" | Verified |
 | 9 | Low | No security headers or CSP on the web app | Code-read; left by decision |
 

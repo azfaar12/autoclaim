@@ -101,10 +101,10 @@ Specific rules come before generic ones. When in doubt, a question goes to `sql`
 
 For questions the fixed routes cannot answer. One model call plans two things, and application code does the rest:
 
-- **A query.** The model sees five curated views in an `analytics` schema (`sales_figures`, `annual_us_sales`, `recall_campaigns`, `recall_vehicles`, `documents`) and writes one `SELECT`. Code then parses it with `sqlglot` (one statement, `SELECT` only, allowed views and functions only), runs it on a read-only connection with a 6-second timeout and a 100-row cap, and shows the query beside the result.
+- **A query.** The model sees five curated views in an `analytics` schema (`sales_figures`, `annual_us_sales`, `recall_campaigns`, `recall_vehicles`, `documents`) and writes one `SELECT`. Code then parses it with `sqlglot` (one statement, `SELECT` only, allowed views and functions only), runs it on a read-only connection as the `analytics_reader` database role with a 6-second timeout and a 100-row cap, and shows the query under the table.
 - **A filing search.** For what a company said (tariffs, outlook, risks) the model gives keywords. The newest matching passage per filing is retrieved through the Toolbox, so cutoffs and chat-private rules apply, and is shown as a quote.
 
-The summary model is then given the rows and quotes and writes the answer. Its figures are checked against them. Results are labelled as derived because rows from a model-written query are not individually linked to a source page. `SQL_AGENT=0` turns the path off.
+The summary model is then given the rows and quotes and writes the answer. Its figures are checked against them. Sales figures carry their source reference (`evidence_id`), which is checked against the database; up to 10 become findings that open the source page. Other results, such as recall counts, are labelled as derived because their rows are not linked to a page. `SQL_AGENT=0` turns the path off.
 
 ## Follow-up questions
 
@@ -175,11 +175,11 @@ Imports are idempotent and atomic per file version: unchanged hashes are skipped
 
 `DELETE /v1/conversations/{id}` (called by the Next.js route) removes everything a chat owns, in this order:
 
-1. **Files.** The original uploads in the corpus folder and their `manifest.json` entries. Only files named `chat-…` can be removed this way, so a shared-corpus file is never touched.
+1. **Files.** The original uploads in the corpus folder and their entries in `manifest.uploads.json`. Only files named `chat-…` can be removed this way, so a shared-corpus file is never touched.
 2. **Cached findings** that quote those files.
 3. **The conversation row**, which cascades to messages, runs, events, answer snapshots, the documents and everything extracted from them.
 
-If a file cannot be deleted the request fails and the chat is kept, so a retry can finish. A **sweeper** is the backup: at startup and every 6 hours it removes chat files and manifest entries whose chat no longer exists, and unregistered `chat-…` files older than an hour. Chats with private documents also bypass the agent cache, so their findings are never shared with another chat.
+If a file cannot be deleted the request fails and the chat is kept, so a retry can finish. A **sweeper** is the backup: at startup and every 6 hours it removes chat files and manifest entries whose chat no longer exists. It reads the manifest before the chat list and skips anything younger than an hour, so a chat created while it runs is never touched; unregistered `chat-…` files older than an hour are also removed. Chats with private documents also bypass the agent cache, so their findings are never shared with another chat.
 
 ## Model usage and limits
 
