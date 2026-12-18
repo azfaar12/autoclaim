@@ -22,6 +22,13 @@ MAX_ROWS = 100
 ALLOWED = {"sales_figures", "annual_us_sales", "recall_campaigns", "recall_vehicles", "documents"}
 ALLOWED_FUNCS = {"generate_series", "unnest", "to_char", "date_trunc", "regexp_replace", "initcap", "array_length", "cardinality", "extract", "round", "abs", "coalesce", "nullif", "greatest", "least", "lower", "upper", "position", "split_part"}
 ROWS_TOKEN_CAP = 2500
+# Functions that sqlglot recognises by type (so they are not `Anonymous`). Anything typed that is not listed is rejected too.
+ALLOWED_TYPED = {"and", "or", "not", "xor", "array", "array_contains_all", "array_overlaps", "array_contains", "array_agg", "array_size", "array_to_string", "string_to_array",
+                 "avg", "sum", "count", "min", "max", "round", "abs", "ceil", "floor", "sqrt", "power", "pow", "ln", "log", "mod", "sign", "coalesce", "nullif", "greatest", "least",
+                 "case", "if", "cast", "try_cast", "extract", "date_trunc", "timestamp_trunc", "to_char", "current_date", "current_timestamp", "lower", "upper", "length", "substring",
+                 "trim", "concat", "concat_ws", "replace", "initcap", "regexp_replace", "regexp_like", "row_number", "rank", "dense_rank", "lag", "lead", "first_value", "last_value",
+                 "nth_value", "ntile", "percent_rank", "cume_dist", "group_concat", "string_agg", "stddev", "variance", "exists", "any", "all", "unnest", "explode", "generate_series",
+                 "date_diff", "datediff", "date_add", "date_sub", "year", "month", "day", "quarter", "str_position", "left", "right", "split_part"}
 
 
 class SqlOut(BaseModel):
@@ -62,6 +69,8 @@ def validate_sql(sql: str) -> str:
                 raise SqlRejected(f"table or view not allowed: {node.sql()[:60]}")
         if isinstance(node, exp.Anonymous) and node.name.lower() not in ALLOWED_FUNCS:
             raise SqlRejected(f"function not allowed: {node.name}")
+        elif isinstance(node, exp.Func) and not isinstance(node, exp.Anonymous) and node.sql_name().lower() not in ALLOWED_TYPED:
+            raise SqlRejected(f"function not allowed: {node.sql_name()}")
     return sql
 
 
@@ -71,6 +80,7 @@ def run_sql(conn, sql: str) -> tuple[list[str], list[tuple]]:
     conn.read_only = True
     try:
         with conn.cursor() as cur:
+            cur.execute("set local role analytics_reader")          # last line of defence: this role can read only the analytics views
             cur.execute("set local statement_timeout = '6s'")
             cur.execute("set local search_path = analytics")
             cur.execute(f"select * from ({sql}) as q limit {MAX_ROWS + 1}")
