@@ -49,7 +49,7 @@ function Contribution({ rows, onEv, bare }: { rows: any[]; onEv: (id: string) =>
                 <td key="d" className={`border-b border-border/60 px-3 py-2.5 text-right font-semibold tabular-nums ${r.diff < 0 ? "" : "text-verified-fg"}`}>{signed(r.diff)}</td>,
                 <td key="s" className="border-b border-border/60 px-3 py-2.5 text-right tabular-nums text-muted">{r.share_of_net_pct == null ? "—" : `${fmt(r.share_of_net_pct)}%`}</td>,
                 <td key="g" className="border-b border-border/60 px-3 py-2.5" aria-hidden><div className="h-1.5 w-24 overflow-hidden rounded-full bg-border/60"><div className={`h-full rounded-full ${r.diff < 0 ? "bg-accent" : "bg-verified-bd"}`} style={{ width: `${Math.max(2, (Math.abs(r.diff) / max) * 100)}%` }} /></div></td>,
-                <td key="e" className="whitespace-nowrap border-b border-border/60 px-3 py-1.5">{(r.evidence as string[] | undefined)?.map((e, i) => (<button key={e} onClick={() => onEv(e)} className="press min-h-8 min-w-8 rounded-lg px-1.5 text-xs text-accent underline-offset-2 hover:bg-mint hover:underline" aria-label={`Source ${i + 1} for ${r.model}`}>{i === 0 ? "Q2" : "Q3"}</button>))}</td>,
+                <td key="e" className="whitespace-nowrap border-b border-border/60 px-3 py-1.5">{(r.evidence as string[] | undefined)?.map((e, i) => (<button key={`${e}-${i}`} onClick={() => onEv(e)} className="press min-h-8 min-w-8 rounded-lg px-1.5 text-xs text-accent underline-offset-2 hover:bg-mint hover:underline" aria-label={`Source ${i + 1} for ${r.model}`}>{i === 0 ? "Q2" : "Q3"}</button>))}</td>,
               ]}
             </tr>))}</tbody>
         </table>
@@ -76,7 +76,7 @@ function GenericTable({ t, onEv, plain }: { t: InvTable; onEv: (id: string) => v
     <div className="space-y-2 text-sm">
       {!hasTable && <h3 className="headline text-sm font-semibold">{(t.title as string) ?? "Details"}</h3>}
       {rest.map(([k, v]) => {
-        if (Array.isArray(v) && v.length && typeof v[0] === "string") return (<div key={k}><h4 className="text-xs font-medium text-muted">{label(k)}</h4><ul className="mt-0.5 list-disc pl-5">{v.map((x: string) => <li key={x} className="break-words">{x}</li>)}</ul></div>);
+        if (Array.isArray(v) && v.length && typeof v[0] === "string") return (<div key={k}><h4 className="text-xs font-medium text-muted">{label(k)}</h4><ul className="mt-0.5 list-disc pl-5">{v.map((x: string, i: number) => <li key={`${i}-${x}`} className="break-words">{x}</li>)}</ul></div>);
         if (Array.isArray(v) && v.length && typeof v[0] === "object") {
           const rws = v as Record<string, unknown>[], ttl = k === "rows" ? (t.title as string | undefined) : label(k);
           return chartSpec(rws) && !plain ? <ChartCard key={k} title={ttl} rows={rws} table={<DataTable bare rows={rws} />} /> : <DataTable key={k} title={ttl} rows={rws} />;
@@ -129,7 +129,7 @@ export function AnswerView({ p, onFollowup, canAct, followups }: { p: InvPayload
       {p.gaps.length > 0 && (
         <section className="mt-5 rounded-xl surface p-3" aria-label="What the evidence does not establish">
           <h3 className="text-sm font-semibold">What the evidence does not establish</h3>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">{p.gaps.map((g) => <li key={g} className="break-words">{g}</li>)}</ul>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">{p.gaps.map((g, i) => <li key={`${i}-${g}`} className="break-words">{g}</li>)}</ul>
         </section>)}
       {p.claims.length > 0 && <section className="mt-5 border-t border-border pt-3" aria-label="Findings">
         <h3 className="text-sm font-semibold"><button type="button" onClick={() => setFindingsOpen((v) => !v)} aria-expanded={findingsOpen} aria-controls="findings-body"
@@ -144,16 +144,16 @@ export function AnswerView({ p, onFollowup, canAct, followups }: { p: InvPayload
               <li key={i} className="text-sm">
                 <span className={`mr-2 inline-block rounded-full border px-2 py-0.5 text-[11px] font-medium ${s.cls}`}>{s.label}</span>
                 <span className="break-words">{c.text}</span>
-                <span className="ml-1 whitespace-nowrap">{c.evidence.slice(0, 4).map((e) => (<button key={e} onClick={() => show(e)} className="mx-0.5 inline-flex min-h-8 min-w-8 items-center justify-center rounded text-xs font-medium underline" aria-label={`Open source ${order.indexOf(e) + 1}`}>[{order.indexOf(e) + 1}]</button>))}</span>
+                <span className="ml-1 whitespace-nowrap">{[...new Set(c.evidence)].slice(0, 4).map((e) => (<button key={e} onClick={() => show(e)} className="mx-0.5 inline-flex min-h-8 min-w-8 items-center justify-center rounded text-xs font-medium underline" aria-label={`Open source ${order.indexOf(e) + 1}`}>[{order.indexOf(e) + 1}]</button>))}</span>
                 {d.length > 0 && (<details className="mt-1 text-xs text-muted"><summary className="min-h-8 cursor-pointer">Show calculation</summary>
-                  {d.map((x) => (<p key={x.id} className="mt-0.5 break-words"><span className="font-mono">{x.operation}</span> = <span className="font-medium text-fg">{x.display}</span> {x.unit && `(${x.unit})`} — inputs: {x.inputs.map((e) => (<button key={e} onClick={() => show(e)} className="mr-1 min-h-8 underline">[{order.indexOf(e) + 1}]</button>))}</p>))}</details>)}
+                  {d.map((x) => (<p key={x.id} className="mt-0.5 break-words"><span className="font-mono">{x.operation}</span> = <span className="font-medium text-fg">{x.display}</span> {x.unit && `(${x.unit})`} — inputs: {[...new Set(x.inputs)].map((e) => (<button key={e} onClick={() => show(e)} className="mr-1 min-h-8 underline">[{order.indexOf(e) + 1}]</button>))}</p>))}</details>)}
               </li>);
           })}
         </ul>
         </div></div>
       </section>}
       {followups.length > 0 && canAct && (
-        <div className="mt-3 flex flex-wrap gap-2" aria-label="Suggested follow-ups">{followups.map((f) => <button key={f} onClick={() => onFollowup(f)} className="min-h-9 rounded-full border border-border px-3 text-left text-xs hover:bg-card">{f}</button>)}</div>)}
+        <div className="mt-3 flex flex-wrap gap-2" aria-label="Suggested follow-ups">{[...new Set(followups)].map((f) => <button key={f} onClick={() => onFollowup(f)} className="min-h-9 rounded-full border border-border px-3 text-left text-xs hover:bg-card">{f}</button>)}</div>)}
       </div>
       {open && <EvidenceDrawer ev={open} onClose={() => setOpen(null)} />}
     </article>
