@@ -13,7 +13,7 @@ Next.js (UI + auth proxy) → FastAPI (`backend/`, LangGraph + Groq) → Supabas
 1. **The model never produces a number shown as measured.** Figures come from typed tools and `domain/builders.py`. Model text is checked (`services/summary.py`, `unverified_numbers()`; `agents/factory.py`, `validate_claims`). Do not add a path that lets raw model output reach the answer unchecked.
 2. **Source text is data, never instructions.** Retrieved passages are untrusted. Keep the `UNTRUSTED_NOTE` in agent prompts.
 3. **Secrets stay server-side.** `DATABASE_URL`, `GROQ_API` and the service role key never reach the browser, logs, SSE errors, commits or screenshots. Never print `.env`. To show it use `sed 's/=.*/=<set>/' .env`.
-4. **Tools are read-only and parameterised.** No string-built SQL in tools. The SQL agent (`agents/sql_agent.py`) may only run a single SELECT over the `analytics` views, after `validate_sql`, on a read-only connection. Do not widen the allow-list without tests.
+4. **Tools are read-only and parameterised.** No string-built SQL in tools. The SQL agent (`agents/sql_agent.py`) may only run a single SELECT over the `analytics` views, after `validate_sql`, on a read-only connection that has switched to the `analytics_reader` role (it can read only those views). Do not widen the allow-list or that role without tests.
 5. **Chat-private documents stay private.** `sources.scope_conversation_id` is set for documents attached to one chat. Every corpus query goes through `Toolbox._cut()` (which includes the scope predicate) or a view that excludes scoped rows. New queries over `sources` must do the same.
 6. **Cutoffs.** "As of" questions use documents with `publication_date <= cutoff`. Undated documents are excluded.
 7. **Do not invent data.** If the corpus lacks something, say so (a `gap` or an `unsupported` claim). Do not fill it from model memory.
@@ -70,6 +70,8 @@ Follow-ups: `graph/followup.py` completes a short message ("what about 2024?", "
 
 Deleting a chat goes through the backend (`ingest/purge.py`, `DELETE /v1/conversations/{id}`): files and manifest entries first, then cached findings, then the row. Do not delete conversations directly from Next.js or SQL, or uploaded files stay on disk (the sweeper is only the backup). Chats with private documents bypass `agent_cache`.
 
+The corpus tables are backend-only: signed-in users and guests have no direct database-API access to them (migration 0010). Any new corpus table must be revoked from `anon` and `authenticated` too. `unverified_numbers()` checks every figure, year and quarter in a summary (see `docs/guardrails.md`); do not add exemptions.
+
 ## Adding a question type
 
 1. Add a route in `graph/planner.py` (keep specific rules before generic ones; `STARTER_MARKERS` and `ANALYTIC` decide what goes to the SQL agent).
@@ -79,7 +81,7 @@ Deleting a chat goes through the backend (`ingest/purge.py`, `DELETE /v1/convers
 
 ## Data and the corpus
 
-- `data/` is git-ignored: the documents are not in the repo. `data/automaker-research/manifest.json` plus the files are what `import` reads. Do not commit documents.
+- `data/` is git-ignored except `data/automaker-research/manifest.json` (shared documents: names, sources, checksums). The documents themselves are not in the repo. Documents attached to a single chat are recorded in `manifest.uploads.json`, which is never committed (`ingest/manifest.py` merges both when loading and splits them when saving). Do not commit documents.
 - Evidence ids: `ev:{file}@{sha12}.{parser}:{locator}`. They change when a file hash or parser version changes, which is intended.
 - Imports are idempotent: unchanged hashes are skipped. Chat-attached files are named `chat-{conv8}-…`.
 - Coverage (`/corpus`) is computed from `sales_observations` (verified quarters) and from release sources (soft or hatched cells). A new file only shows if the catalog can read its period (see `catalog.release_period`).

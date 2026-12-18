@@ -8,7 +8,7 @@
 | Off-topic question | Planner `unsupported` route lists what can be asked | acceptance question I |
 | Instructions hidden in source documents | `neutralize_obj` removes instruction-like spans from every tool result handed to an agent; agent system prompts state tool text is data | `test_planted_instruction_in_document_is_neutralised_for_agents` |
 | Model invents numbers or evidence | Agent claims must cite evidence ids seen in this run, quoted figures must appear in cited text, causal wording downgraded without a cited cause (`validate_claims`); headline numbers come only from typed tools | `integration/test_agents.py` |
-| Model-written summary adds figures | `unverified_numbers` compares the summary against the verified payload; mismatch → summary discarded | `test_summary_number_check`, streaming tests |
+| Model-written summary adds figures | `unverified_numbers` checks every figure (to the precision shown: 7% for 7.1, 1.99 million for 1,995,912), spelled-out amounts, years and quarters against the verified payload and the question; only whole numbers up to 10 with no unit pass as counts; a mismatch discards the summary | `test_summary_number_check`, streaming tests |
 | Forecast presented as fact | Claim status `projection`, mandatory caveat, never `measured` | forecast tests |
 | SQL injection / writes from tools | Parameterised queries, pydantic tool args (campno regex, enums), tools run on a **read-only** transaction | `test_tools_connection_is_read_only`, `test_tool_args_validated_and_campno_pattern` |
 | Runaway cost / loops | Per-agent tool-call cap (8), recursion limit, run deadline, hourly per-user limit, one in-flight run per chat | `test_stream_persists_before_done_and_dedupes` |

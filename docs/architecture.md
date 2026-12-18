@@ -153,16 +153,6 @@ The corpus lives in Postgres:
 
 Schema changes are Alembic revisions in `backend/alembic/versions` (raw SQL, additive).
 
-## Deleting a chat
-
-`DELETE /v1/conversations/{id}` (called by the Next.js route) removes everything a chat owns, in this order:
-
-1. **Files.** The original uploads in the corpus folder and their `manifest.json` entries. Only files named `chat-…` can be removed this way, so a shared-corpus file is never touched.
-2. **Cached findings** that quote those files.
-3. **The conversation row**, which cascades to messages, runs, events, answer snapshots, the documents and everything extracted from them.
-
-If a file cannot be deleted the request fails and the chat is kept, so a retry can finish. A **sweeper** is the backup: at startup and every 6 hours it removes chat files and manifest entries whose chat no longer exists, and unregistered `chat-…` files older than an hour. Chats with private documents also bypass the agent cache, so their findings are never shared with another chat.
-
 ## Ingestion
 
 ```mermaid
@@ -177,7 +167,19 @@ flowchart LR
     S & N & R & Y --> DB[("Postgres")]
 ```
 
+The manifest is split in two: `manifest.json` lists the shared corpus and is tracked in git, and `manifest.uploads.json` lists documents attached to single chats and is never committed.
+
 Imports are idempotent and atomic per file version: unchanged hashes are skipped and a failed file rolls back. Each sales layout is verified with percent-change and total reconciliation checks before it is marked `verified`. Uploads can go to the shared corpus or to one chat only.
+
+## Deleting a chat
+
+`DELETE /v1/conversations/{id}` (called by the Next.js route) removes everything a chat owns, in this order:
+
+1. **Files.** The original uploads in the corpus folder and their `manifest.json` entries. Only files named `chat-…` can be removed this way, so a shared-corpus file is never touched.
+2. **Cached findings** that quote those files.
+3. **The conversation row**, which cascades to messages, runs, events, answer snapshots, the documents and everything extracted from them.
+
+If a file cannot be deleted the request fails and the chat is kept, so a retry can finish. A **sweeper** is the backup: at startup and every 6 hours it removes chat files and manifest entries whose chat no longer exists, and unregistered `chat-…` files older than an hour. Chats with private documents also bypass the agent cache, so their findings are never shared with another chat.
 
 ## Model usage and limits
 
@@ -195,9 +197,10 @@ The Groq free tier allows 8,000 tokens per minute and 100 requests per day on `g
 |---|---|
 | Browser to API | Supabase JWT, re-verified in FastAPI (ES256 via JWKS), with a conversation ownership check. |
 | Secrets | `DATABASE_URL`, `GROQ_API` and the service role key stay server-side and are redacted from logs and errors. |
-| Tools | Read-only and parameterised. The general agent may only run a validated single `SELECT` over the `analytics` views. |
-| Private documents | Every corpus query goes through the Toolbox cutoff and scope predicate, or through views that exclude scoped rows. |
-| Model output | Claims must cite this run's evidence, causal wording is downgraded when no source states a cause, and summary figures are checked. |
+| Tools | Read-only and parameterised. The general agent may only run a validated single `SELECT` over the `analytics` views, as the `analytics_reader` database role that can read nothing else (migration 0011). Typed and untyped functions are both allow-listed. |
+| Private documents | Every corpus query goes through the Toolbox cutoff and scope predicate, or through views that exclude scoped rows. The corpus tables are also closed to the database API itself (migration 0010), so a signed-in user or guest cannot read them directly. |
+| Model output | Claims must cite this run's evidence, causal wording is downgraded when no source states a cause, and every figure, year and quarter in a summary is checked against the verified payload. |
+| Logs | Every log line, including tracebacks, is redacted for keys, tokens, passwords and database URLs. |
 
 ## Code map
 
