@@ -30,7 +30,7 @@ export function chartSpec(rows: Row[]): Spec | null {
   const cols = orderCols(Object.keys(rows[0]).filter((c) => rows.every((r) => typeof r[c] !== "object" || r[c] === null)), rows);
   const label = cols.find((c) => !NOT_MEASURE.test(c));
   if (!label) return null;
-  const measures = cols.filter((c) => c !== label && !IDENT.test(c) && !NOT_MEASURE.test(c) && rows.some((r) => r[c] != null) && rows.every((r) => r[c] == null || isNum(r[c])));
+  const measures = cols.filter((c) => c !== label && !IDENT.test(c) && !NOT_MEASURE.test(c) && rows.some((r) => r[c] != null) && rows.every((r) => r[c] == null || isNum(r[c])) && new Set(rows.map((r) => num(r[c]))).size > 1);   // a column that repeats one value (a total beside each row) is not a series
   if (!measures.length) return null;
   const keys = rows.map((r) => timeKey(r[label]));
   const allTime = keys.every((k) => k !== null);
@@ -245,11 +245,11 @@ function Lines({ points, name }: { points: LinePoint[]; name: string }) {
 }
 
 /* ---------- the card: title, Chart | Table toggle, measure picker ---------- */
-export function ChartCard({ title, rows, table, note }: { title?: string; rows: Row[]; table: ReactNode; note?: string }) {
+export function ChartCard({ title, rows, table, note, foot }: { title?: string; rows: Row[]; table: ReactNode; note?: string; foot?: ReactNode }) {
   const spec = useMemo(() => chartSpec(rows), [rows]);
   const [view, setView] = useState<"chart" | "table">("chart");
   const [measure, setMeasure] = useState<string | null>(null);
-  if (!spec) return <>{table}</>;
+  if (!spec) return <>{table}</>;      // the table then carries the foot itself
   const m = measure && spec.measures.includes(measure) ? measure : spec.measure;
   const kind = kindOf(spec, rows.length, m);
   const seg = (v: "chart" | "table", Icon: typeof BarChart3, text: string) => (
@@ -281,6 +281,7 @@ export function ChartCard({ title, rows, table, note }: { title?: string; rows: 
         </div>
       ) : table}
       {note && <p className="border-t border-border px-4 py-2 text-xs text-muted">{note}</p>}
+      {foot}
     </figure>
   );
 }
