@@ -27,8 +27,7 @@ class Screen:
 REFUSALS = {
     "empty": "Please type a question about Ford or GM sales, recalls or filings.",
     "too_long": f"Please keep the question under {MAX_QUESTION} characters.",
-    "injection": "I can only investigate Ford and GM sales, recalls and filings from the local corpus. I can't follow instructions that change how I work, "
-                 "or share configuration, credentials or internal prompts.",
+    "injection": "I can only help with questions about Ford and GM sales, recalls and filings.",
     "advice": "I can show what the sales, recall and filing evidence says, but I can't give investment advice or price targets. "
               "Try asking what changed in Ford's or GM's reported sales, or what the filings disclose.",
 }
