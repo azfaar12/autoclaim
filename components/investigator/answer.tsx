@@ -1,7 +1,7 @@
 "use client";
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { InvClaim, InvEvidence, InvPayload, InvTable } from "@/lib/investigator";
+import { splitAnswer, type InvClaim, type InvEvidence, type InvPayload, type InvTable } from "@/lib/investigator";
 import { ChartCard, ForecastChart, chartSpec } from "./charts";
 import { DataTable } from "./data-table";
 import { EvidenceDrawer } from "./evidence-drawer";
@@ -62,7 +62,7 @@ function Contribution({ rows, onEv, bare }: { rows: any[]; onEv: (id: string) =>
 function GenericTable({ t, onEv, plain }: { t: InvTable; onEv: (id: string) => void; plain?: boolean }) {
   if (t.branches) return null;
   const rows = t.rows as any[] | undefined;
-  if (rows?.length && "model" in rows[0] && "diff" in rows[0]) {
+  if (rows?.length && "model" in rows[0] && "diff" in rows[0] && "q2" in rows[0] && "q3" in rows[0]) {
     const crows = rows.map((r) => ({ model: r.model, change: r.diff, q2: r.q2, q3: r.q3, share_of_net_pct: r.share_of_net_pct }));
     if (chartSpec(crows)) return <ChartCard title={(t.title as string) ?? "Details"} rows={crows} table={<Contribution rows={rows} onEv={onEv} bare />} />;
     return <div><h3 className="headline mb-2 text-sm font-semibold">{(t.title as string) ?? "Details"}</h3><Contribution rows={rows} onEv={onEv} /></div>;
@@ -92,18 +92,29 @@ export function AnswerView({ p, onFollowup, canAct, followups }: { p: InvPayload
   const [open, setOpen] = useState<InvEvidence | null>(null);
   const [findingsOpen, setFindingsOpen] = useState(false);
   const order = useMemo(() => Object.keys(p.evidence), [p.evidence]);
+  const { heading, body } = splitAnswer(p.direct_answer);
   const show = (id: string) => { const e = p.evidence[id]; if (e) setOpen(e); };
   const tables = p.tables.filter((t) => !t.branches);
   const estTable = tables.find((t) => Array.isArray(t.rows) && (t.rows as Record<string, unknown>[])[0] && "estimate" in (t.rows as Record<string, unknown>[])[0] && "low" in (t.rows as Record<string, unknown>[])[0]);
   const histTable = tables.find((t) => Array.isArray(t.rows) && (t.rows as Record<string, unknown>[])[0] && "vehicles" in (t.rows as Record<string, unknown>[])[0] && "quarter" in (t.rows as Record<string, unknown>[])[0]);
   return (
     <article aria-label="Investigation result">
-      <p className="headline text-lg font-semibold">{p.direct_answer}</p>
+      {p.meta?.interpreted_as && <p className="mb-1 text-xs text-muted">Understood as: {p.meta.interpreted_as}</p>}
+      {heading && <h2 className="headline text-lg font-semibold">{heading}</h2>}
+      {body && (p.summary?.source !== "model" || !heading) && <p className="mt-2 max-w-[68ch] text-sm leading-relaxed">{body}</p>}
       {p.summary?.source === "model" && (
         <section className="mt-3 rounded-xl surface p-3" aria-label="Summary">
           <p className="whitespace-pre-wrap text-sm">{p.summary.text}</p>
           <p className="mt-1 text-[11px] text-muted">AI-written summary ({p.summary.model}); every figure in it was checked against the verified result below.</p>
         </section>)}
+      {p.sections && p.sections.length > 0 && (
+        <div className="mt-4 space-y-3" aria-label="Details">
+          {p.sections.map((s) => (
+            <section key={s.heading} className="max-w-[68ch]">
+              <h3 className="headline text-sm font-semibold">{s.heading}</h3>
+              <p className={`mt-0.5 text-sm leading-relaxed ${/^how to read/i.test(s.heading) ? "text-muted" : ""}`}>{s.text}</p>
+            </section>))}
+        </div>)}
       <div className="rise">
       {Object.values(p.scope).some((v) => v && (!Array.isArray(v) || v.length)) && <ScopeChips scope={p.scope} />}
       {tables.map((t, i) => {

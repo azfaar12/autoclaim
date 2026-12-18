@@ -23,6 +23,13 @@
   --color-danger-bg: var(--danger-bg); --color-danger-fg: var(--danger-fg);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
+/* scrollbars follow the theme: native controls (scrollbars, form widgets) take the dark scheme, and the bar itself is a quiet, thin thumb
+   that sharpens when the pointer is over the scrolling area, like Apple's overlay scrollbars */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 20%, transparent) transparent; }
+*:hover:not(html) { scrollbar-color: color-mix(in srgb, var(--fg) 38%, transparent) transparent; }
+@media (prefers-contrast: more) { * { scrollbar-color: var(--muted) var(--bg); } }
 html, body { height: 100%; }
 body { background: radial-gradient(1200px 600px at 70% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%), var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }

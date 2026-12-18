@@ -3,7 +3,7 @@ import { ArrowUp, Check, Loader2, Paperclip, Sparkles, Square, TriangleAlert } f
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessage, ErrorKind } from "@/lib/types";
-import { type InvEvent, type InvPayload } from "@/lib/investigator";
+import { splitAnswer, type InvEvent, type InvPayload } from "@/lib/investigator";
 import { ErrorBox } from "../message";
 import { Button } from "../ui/button";
 import { AnswerView } from "./answer";
@@ -124,7 +124,7 @@ export function InvestigatorChat({ conversationId, initialMessages }: { conversa
     <form onSubmit={(e) => { e.preventDefault(); send(); }} className={empty ? "" : "relative px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:-top-7 before:h-7 before:bg-gradient-to-t before:from-bg before:to-transparent sm:px-4"}>
       <div className={empty ? "" : "mx-auto w-full max-w-3xl"}>
         <div className="glow-wrap" data-glow={empty ? "on" : "off"}>
-          <div className={`${empty ? "surface" : "glass"} rounded-3xl p-3 transition-shadow ${empty ? "" : "focus-within:shadow-[0_0_0_2px_var(--focus)]"}`}>
+          <div className={`${empty ? "surface" : "glass"} rounded-3xl p-3 transition-shadow focus-within:shadow-[0_10px_34px_-14px_color-mix(in_srgb,var(--accent)_55%,transparent)]`}>
             {docs.length > 0 && (
               <ul className="mb-2 flex flex-wrap gap-1.5" aria-label="Documents attached to this chat">
                 {docs.map((d) => (
@@ -137,7 +137,7 @@ export function InvestigatorChat({ conversationId, initialMessages }: { conversa
               <textarea id="composer" rows={empty ? 3 : 1} value={text} maxLength={1000} placeholder="Ask about Ford or GM sales, recalls or filings"
                 onChange={(e) => { setText(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 160) + "px"; }}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                className={`min-h-11 w-full min-w-0 resize-none bg-transparent px-1 py-2 text-base placeholder:text-muted sm:text-sm ${empty ? "focus:outline-none!" : "focus:outline-none focus-visible:outline-none"}`} />
+                className={`min-h-11 w-full min-w-0 resize-none bg-transparent px-1 py-2 text-base placeholder:text-muted sm:text-sm focus:outline-none! focus-visible:outline-none!`} />
             </div>
             <div className="mt-1 flex items-center justify-between gap-2">
               <button type="button" onClick={attach} className="press inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs text-muted transition-colors hover:bg-mint hover:text-fg" title="Attach a document that only this chat can see"><Paperclip className="size-3.5" aria-hidden />Attach document</button>
@@ -173,7 +173,7 @@ export function InvestigatorChat({ conversationId, initialMessages }: { conversa
               </li>))}
             {busy && (
               <li aria-label="Investigation in progress" className="space-y-3">
-                {headline && <p className="headline text-lg font-semibold">{headline}</p>}
+                {headline && (splitAnswer(headline).heading ? <h2 className="headline text-lg font-semibold">{splitAnswer(headline).heading}</h2> : <p className="text-sm leading-relaxed">{headline}</p>)}
                 {streamed && <section className="mb-3 mt-3 rounded-xl surface p-3" aria-label="Summary being written"><p className="whitespace-pre-wrap text-sm">{streamed}<span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-fg align-middle motion-reduce:animate-none" aria-hidden /></p></section>}
                 {!streamed && <Progress steps={live} />}
               </li>)}

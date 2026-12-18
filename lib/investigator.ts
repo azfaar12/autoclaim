@@ -15,9 +15,9 @@ export interface InvPayload {
   schema_version: number; kind: "investigation";
   question: string; direct_answer: string; scope: Record<string, string | null | string[]>;
   claims: InvClaim[]; derived: Record<string, InvDerived>; evidence: Record<string, InvEvidence>;
-  tables: InvTable[]; gaps: string[];
+  tables: InvTable[]; gaps: string[]; sections?: { heading: string; text: string }[];
   summary?: { text: string; source: "model" | "deterministic"; model: string | null; note?: string };
-  meta: { route: string; cutoff: string | null; tool_calls: number; llm_calls: number; tokens?: number; seconds: number; mode: string; branches: Branch[] };
+  meta: { route: string; cutoff: string | null; tool_calls: number; llm_calls: number; tokens?: number; seconds: number; mode: string; branches: Branch[]; interpreted_as?: string };
 }
 export type InvEvent =
   | { type: "branch_start"; agent: string; filter?: Record<string, unknown> }
@@ -42,3 +42,25 @@ export const STARTERS = [
   { prompt: "Looking at the last 5 years, what can we say about the next 2 years of car sales for Ford?", label: "Ford · 2-year outlook (estimate)" },
   { prompt: "What data is not in the corpus for Ford and GM sales?", label: "Coverage and gaps" },
 ];
+
+/** Longest text set as a heading: about one and a half lines. */
+const HEADING_MAX = 130;
+
+/** Splits an answer into a short heading and body text. "U.S." and "vs." do not end a sentence, and a bare "Yes." takes the next one with it. */
+export function splitAnswer(text: string): { heading: string; body: string } {
+  let cut = text.length;
+  const ends = /(?<!\bU\.S|\bvs)[.!?](?=\s+["“(]?[A-Z0-9])/g;
+  for (let m = ends.exec(text); m; m = ends.exec(text)) {
+    if (m.index + 1 >= 25) { cut = m.index + 1; break; }
+  }
+  let heading = text.slice(0, cut), body = text.slice(cut).trim();
+  if (heading.length > HEADING_MAX) {                       // a long first sentence: break at its colon or semicolon, else it is all body text
+    const at = heading.search(/[:;]\s/);
+    if (at >= 15 && at <= HEADING_MAX) {
+      const rest = text.slice(at + 1).trim();
+      heading = text.slice(0, at);
+      body = rest.charAt(0).toUpperCase() + rest.slice(1);
+    } else { heading = ""; body = text; }
+  }
+  return { heading, body };
+}
