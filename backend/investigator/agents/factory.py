@@ -196,7 +196,14 @@ def _make_llm(model: str | None = None):
     key = config.groq_key()
     if not key:
         raise RuntimeError("GROQ_API is not configured")
-    return ChatGroq(model=model or config.groq_model(), api_key=key, temperature=0, timeout=LLM_TIMEOUT_S, max_retries=0, reasoning_effort="low")
+    m = model or config.groq_model()
+    if "gpt-oss" not in m:                       # e.g. Qwen: no hidden reasoning, and a cap so the provider does not reserve the full output window
+        return ChatGroq(model=m, api_key=key, temperature=0, timeout=LLM_TIMEOUT_S, max_retries=0, reasoning_effort="none", max_tokens=1500)
+    return ChatGroq(model=m, api_key=key, temperature=0, timeout=LLM_TIMEOUT_S, max_retries=0, reasoning_effort="low")
+
+
+def structured_method(model: str) -> str:
+    return "json_schema" if "gpt-oss" in model else "function_calling"
 
 
 def filings_tools(ctx, tb):

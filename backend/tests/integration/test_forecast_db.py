@@ -49,10 +49,14 @@ def test_forecast_respects_cutoff(conn):
     assert "can't produce a projection" in a.direct_answer or "13 quarters" not in str(a.scope.get("available_history"))
 
 
+def _txt(a):
+    return a.direct_answer + " " + " ".join(x["text"] for x in a.sections)
+
+
 def test_year_review_never_reports_other_years_sales(conn):
     q = "If we look at 2021 sales of ford f series, were they successful and in which ford model did they face the most issues in 2021."
     a = builders.build_answer(Toolbox(conn), planner.plan(q), q)
-    assert "545,522" not in a.direct_answer and "203,797" in a.direct_answer and "316,359" in a.direct_answer   # from the user-supplied 2021 releases
+    assert "545,522" not in _txt(a) and "203,797" in _txt(a) and "316,359" in _txt(a)   # from the user-supplied 2021 releases
     measured = [c for c in a.claims if c.status == "measured"]
     assert measured and all(c.evidence and "Ford-" in c.evidence[0] for c in measured)
     assert any("part-year releases" in g and "the rest of 2021 is missing" in g for g in a.gaps)
@@ -80,9 +84,9 @@ def test_2023_question_uses_annual_total_and_cutoff_hides_it(conn):
     q = "How did Ford do in 2023 in terms of U.S. sales and recalls?"
     pl = planner.plan(q); assert pl.route == "year_review"
     a = builders.build_answer(Toolbox(conn), pl, q)
-    assert "1,995,912" in a.direct_answer and any(c.status == "measured" and c.evidence for c in a.claims)
+    assert "1,995,912" in _txt(a) and any(c.status == "measured" and c.evidence for c in a.claims)
     early = builders.build_answer(Toolbox(conn, date(2023, 12, 1)), pl, q)          # before the Q4 2023 release (2024-01-04) and the 10-K were published
-    assert "1,995,912" not in early.direct_answer
+    assert "1,995,912" not in _txt(early)
 
 
 def test_recall_timeline_ranks_years_and_cites_campaigns(conn):
@@ -108,3 +112,16 @@ def test_off_topic_answer_is_short_and_has_no_internal_text(conn):
         a = builders.build_answer(Toolbox(conn), planner.plan(q), q)
         assert needle in a.direct_answer and len(a.direct_answer) < 220 and not a.gaps and not a.claims
         assert "This tool investigates" not in a.direct_answer and "Try asking" not in a.direct_answer
+
+
+def test_year_review_headline_is_short_and_split_into_sections(conn):
+    q = "How did Ford do in 2023 in terms of U.S. sales and recalls?"
+    a = builders.build_answer(Toolbox(conn), planner.plan(q), q)
+    assert len(a.direct_answer) < 260 and "1,995,912" in a.direct_answer and "F-Series" not in a.direct_answer     # the question was about Ford, not the F-Series line
+    assert [s["heading"] for s in a.sections] == ["Sales", "Recalls", "How to read this"] and "not in corpus" not in a.scope["metric"]
+
+
+def test_f_series_written_without_a_hyphen_is_still_answered_about_f_series(conn):
+    q = "If we look at 2023 sales of ford f series, were they successful and in which ford model did they face the most issues in 2023?"
+    a = builders.build_answer(Toolbox(conn), planner.plan(q), q)
+    assert "F-Series" in a.direct_answer

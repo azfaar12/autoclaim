@@ -23,7 +23,6 @@ def _hold_rows(tb: Toolbox) -> list[dict]:
 def build_answer(tb: Toolbox, pl: Plan, question: str) -> Answer:
     if pl.route == "refused":
         a = Answer(question, pl.clarification or "I can't help with that request.", {"company": None, "geography": None, "metric": None, "baseline": None, "current": None, "cutoff": None})
-        a.gaps.append("Request declined by input guardrails (" + (pl.needs[0] if pl.needs else "policy") + "); no tools or model were used.")
         return a
     if pl.route in ("ford_sequential", "ford_models"):
         return ans.answer_ford_sequential(tb.sales_store())
@@ -310,9 +309,17 @@ def _forecast(tb: Toolbox, question: str, window_years: int) -> Answer:
     return a
 
 
+def _nice(m: str) -> str:
+    """NHTSA model names are upper case: F-250 SD -> 'F-250 SD', MUSTANG MACH-E -> 'Mustang Mach-E'."""
+    t = m.title()
+    for a, b in ((r"\bSd\b", "SD"), (r"\bBev\b", "BEV"), (r"\bEv\b", "EV"), (r"Mach E\b", "Mach-E"), (r"\bGt\b", "GT"), (r"\bSt\b", "ST")):
+        t = re.sub(a, b, t)
+    return t
+
+
 def _year_review(tb: Toolbox, question: str, year: int) -> Answer:
     """A calendar year that predates the sales tables: say what sales evidence is missing, and answer the recall half from NHTSA campaigns received that year."""
-    a = Answer(question, "", {"company": "Ford", "geography": "United States", "metric": f"{year} sales (not in corpus) and recall campaigns received in {year}", "baseline": None, "current": str(year),
+    a = Answer(question, "", {"company": "Ford", "geography": "United States", "metric": f"Ford U.S. sales and NHTSA recall campaigns, {year}", "baseline": None, "current": str(year),
                               "cutoff": str(tb.available_by) if tb.available_by else None})
     first = tb.sales_store()
     periods = sorted({o.period for o in first.obs if o.company == "Ford" and o.period_type == "quarter"})
@@ -330,12 +337,12 @@ def _year_review(tb: Toolbox, question: str, year: int) -> Answer:
     def row(period, label):
         return next((r for r in rel if r["period"] == period and r["label"] == label), None)
     releases = []                                           # one entry per release in the corpus for this year, oldest first
-    for per in sorted({r["period"] for r in rel}):
+    for per in sorted({r["period"] for r in rel}, key=lambda x: int(x[-1]) * 3 if "Q" in x else int(x[-2:])):      # by the month each release runs to
         fs, tot = row(per, "F-Series"), row(per, "Total vehicles")
         if not fs:
             continue
         if "Q" in per:
-            ytd_name, month_name = f"the {['first','second','third','fourth'][int(per[-1]) - 1]} quarter", None
+            ytd_name, month_name = f"Q{per[-1]}", None
         else:
             mi = int(per[-2:]) - 1
             ytd_name, month_name = ("January" if mi == 0 else f"January-{MONTHS[mi]}"), MONTHS[mi]
@@ -347,54 +354,70 @@ def _year_review(tb: Toolbox, question: str, year: int) -> Answer:
     ann_tot, ann_prev = ann(year, "total"), ann(year - 1, "total")
     have_sales = bool(releases) or bool(ann_tot)
     has_rel = bool(releases)
-    sales_sentence = ""
+    fs_q = bool(re.search(r"f[- ]?series|f[- ]?150|truck|super duty", question.lower()))     # the question is about the F-Series line, not Ford overall
+    head_sales, sales_detail = "", []
     if ann_tot:
         ev = a.ev(Evidence(ann_tot["file"], ann_tot["ref"], ann_tot["locator"], None, ann_tot["line"]))
         txt = f"Ford's {year} annual report/10-K (published {ann_tot['publication_date']}) gives full-year {year} U.S. sales of {ann_tot['value']:,.0f} vehicles"
-        parts = [f"{ann_tot['value']:,.0f} Ford U.S. vehicles in all of {year}"]
+        head_sales = f"Ford sold {ann_tot['value']:,.0f} vehicles in the U.S. in {year}"
         if ann_prev:
             chg = (ann_tot["value"] / ann_prev["value"] - 1) * 100
-            txt += f", {chg:+.1f}% versus {year - 1} ({ann_prev['value']:,.0f})"; parts[0] += f" ({chg:+.1f}% vs {year - 1})"
+            txt += f", {chg:+.1f}% versus {year - 1} ({ann_prev['value']:,.0f})"; head_sales += f", {chg:+.1f}% versus {year - 1}"
+        head_sales += "."
         mix = [(n, ann(year, k)) for n, k in (("electric", "electric"), ("hybrid", "hybrid"), ("internal combustion", "internal_combustion"))]
-        mix_txt = "; ".join(f"{n} {r['value']:,.0f}" for n, r in mix if r)
+        mix_txt = ", ".join(f"{n} {r['value']:,.0f}" for n, r in mix if r)
         a.claims.append(Claim(txt + (f" (by powertrain: {mix_txt})" if mix_txt else "") + ". Annual totals are not broken out by model (F-Series is not separately reported in this table).", "measured",
                               [ev] + [a.ev(Evidence(r["file"], r["ref"], r["locator"], None, r["line"])) for _, r in mix if r][:1]))
-        sales_sentence = "On sales: " + parts[0] + ". " + ("The F-Series line is not reported separately for this year. " if not has_rel else "")
+        if mix_txt:
+            sales_detail.append(f"By powertrain: {mix_txt}.")
+        if not has_rel:
+            sales_detail.append("The 10-K gives the total only, so there is no model-level breakdown such as F-Series for this year.")
     if releases:
-        parts = []
         for rl in releases:
             r, tot = rl["fs"], rl["tot"]
             ev = a.ev(Evidence(r["file"], r["ref"], r["locator"], None, r["line"]))
             gain = f"{r['ytd']:,.0f} F-Series trucks in {rl['ytd_name']} {year}, {r['ytd_pct']:+.1f}% versus {year - 1} ({r['ytd_prev']:,.0f})"
             if tot:
                 gain += f"; Ford overall {tot['ytd']:,.0f}, {tot['ytd_pct']:+.1f}%"
-            parts.append(gain)
             a.claims.append(Claim(f"Ford's {year} release ({r['file']}, published {r['published']} per document metadata) reports {gain}. Figures read from the release's table text, not table-verified.", "measured", [ev]))
             if rl["month"]:
                 a.claims.append(Claim(f"In {rl['month']} {year} alone F-Series sold {r['cur']:,.0f}, {r['pct']:+.1f}% versus {rl['month']} {year - 1} ({r['prev']:,.0f}).", "measured", [ev]))
         last = releases[-1]
+        for rl in (releases if (fs_q or not ann_tot) else []):                 # one line per release, oldest first (the annual total already covers a non-F-Series question)
+            r, tot = rl["fs"], rl["tot"]
+            sales_detail.append(f"F-Series, {rl['ytd_name']} {year}: {r['ytd']:,.0f} trucks, {r['ytd_pct']:+.1f}% versus {year - 1}" + (f" (Ford overall {tot['ytd']:,.0f}, {tot['ytd_pct']:+.1f}%)." if tot else "."))
         trend = "up" if last["fs"]["ytd_pct"] > 0 else "down"
-        sales_sentence += ("Within the year: " if ann_tot else "On sales: ") + "; ".join(parts) + f". F-Series is {trend} {abs(last['fs']['ytd_pct']):.1f}% year to date as of the latest release, which covers {last['ytd_name']} {year}, not the full year; 'successful' is a judgement, so these are the facts to judge it on. "
+        if fs_q or not ann_tot:
+            head_sales = (head_sales + " " if head_sales else "") + f"F-Series trucks were {trend} {abs(last['fs']['ytd_pct']):.1f}% through {last['ytd_name']} {year}" + ("." if ann_tot else f" ({last['fs']['ytd']:,.0f} trucks); the corpus has only part-year releases for {year}.")
+        if re.search(r"success|good year|bad year|well|poor", question.lower()):
+            sales_detail.append("Whether that counts as \"successful\" is a judgement. These are the figures to judge it on.")
     if not have_sales:
         periods = sorted({o.period for o in tb.sales_store().obs if o.company == "Ford" and o.period_type == "quarter"})
         a.claims.append(Claim(f"Ford sales for {year} (including F-Series) are not in the corpus (earliest sales quarter: {periods[0] if periods else 'n/a'}).", "unsupported", []))
-        sales_sentence = f"Not answerable for sales: the corpus has no Ford sales figures for {year}. "
+        head_sales = f"The corpus has no Ford sales figures for {year}."
     if not rows:
-        a.direct_answer = sales_sentence + f"The corpus has no Ford recall campaigns received in {year}."
+        a.direct_answer = head_sales + f" It also has no Ford recall campaigns received in {year}."
         a.gaps.append(f"No {year} Ford sales or recall data in the corpus.")
         return a
     top = ranked[0]
     fcamps = [r for r in rows if any(m.upper().startswith("F-") for m in r["models"])]
-    a.direct_answer = (sales_sentence +
-                       f"On issues: among {len(rows)} Ford recall campaigns reported to NHTSA in {year}, the model named in the most campaigns was {top[0].title()} ({len(top[1])}). "
-                       f"Counting every F-150 and Super Duty model together, {len(fcamps)} campaigns involved the F-Series family, more than any other line. "
-                       "Campaign counts are not normalised by sales volume or severity, so this shows where recalls were filed, not which model was worst.")
+    recall_head = f"Ford had {len(rows)} recall campaigns reported to NHTSA in {year}; the {_nice(top[0])} was named in the most ({len(top[1])})."
+    if fs_q:
+        recall_head += f" F-Series trucks were involved in {len(fcamps)} of them."
+    a.direct_answer = (head_sales + " " + recall_head).strip()
+    if sales_detail:
+        a.sections.append({"heading": "Sales", "text": " ".join(sales_detail)})
+    names = ", ".join(f"{_nice(m)} ({len(c)})" for m, c in ranked[:5])
+    a.sections.append({"heading": "Recalls", "text": f"{len(rows)} campaigns were reported in {year}. Models named in the most: {names}. "
+                       + (f"" if fs_q else f"Counting every F-150 and Super Duty model together, {len(fcamps)} campaigns involved the F-Series family. ")
+                       + "A campaign can name several models, so these counts overlap."})
+    a.sections.append({"heading": "How to read this", "text": "Recall counts are not adjusted for sales volume or severity. They show where recalls were filed, not which model was worst."})
     for m, camps in ranked[:5]:
         ids = [a.ev(Evidence(f"nhtsa-recalls:{c['campno']}", f"ev:nhtsa-recalls:campaign:{c['campno']}", c["campno"], None, c["summary"])) for c in camps[:3]]
         biggest = max(camps, key=lambda c: max([float(x) for x in c["potaff_values"] or [0]] or [0]))
-        a.claims.append(Claim(f"{m.title()}: named in {len(camps)} Ford recall campaign(s) received in {year}; e.g. campaign {biggest['campno']} ({biggest['report_received']}): {biggest['summary'][:200]}",
+        a.claims.append(Claim(f"{_nice(m)}: named in {len(camps)} Ford recall campaign(s) received in {year}; e.g. campaign {biggest['campno']} ({biggest['report_received']}): {biggest['summary'][:200]}",
                               "attributed_by_company", ids[:3]))
-    a.tables.append({"title": f"Ford recall campaigns received in {year}, by model named", "rows": [{"model": m.title(), "campaigns": len(c)} for m, c in ranked[:12]]})
+    a.tables.append({"title": f"Ford recall campaigns received in {year}, by model named", "rows": [{"model": _nice(m), "campaigns": len(c)} for m, c in ranked[:12]]})
     a.gaps += [(f"Only part-year releases ({', '.join(r['ytd_name'] for r in releases)}) are in the corpus; the rest of {year} is missing." if has_rel and not ann_tot else f"Model-level (F-Series) sales for {year} are not in the corpus; only the annual total by powertrain." if ann_tot and not has_rel else f"No Ford sales figures for {year} in the corpus." if not have_sales else "Monthly releases cover only part of the year; the annual total is from the 10-K."),
                "A campaign can name several models, so counts overlap; affected-vehicle totals are not summed across models.",
                "Recalls are not the only 'issues' (quality, warranty, complaints are not in the corpus)."]

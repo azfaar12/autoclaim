@@ -4,6 +4,14 @@ from investigator.agents import factory as ag
 from investigator.db import connection as db
 from investigator.graph.runner import Runner
 
+@pytest.fixture(autouse=True)
+def _no_agent_cache(monkeypatch):
+    """These tests inject fixed agent output; a cached real or injected result must never short-circuit them (nor be written for later runs)."""
+    from investigator.services import cache
+    monkeypatch.setattr(cache, "get", lambda *a, **k: None)
+    monkeypatch.setattr(cache, "put", lambda *a, **k: None)
+
+
 EV = "ev:ford-25B45-delivery-hold.pdf@5dbc5c567080.notice-1:p1"
 
 

@@ -37,6 +37,7 @@ class Answer:
     evidence: dict[str, dict] = field(default_factory=dict)
     tables: list[dict] = field(default_factory=list)
     gaps: list[str] = field(default_factory=list)
+    sections: list[dict] = field(default_factory=list)      # [{heading, text}]: short labelled paragraphs shown under the headline
 
     def ev(self, e: Evidence) -> str:
         self.evidence[e.id] = e.to_dict(); return e.id
