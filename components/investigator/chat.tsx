@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessage, ErrorKind } from "@/lib/types";
 import { splitAnswer, type InvEvent, type InvPayload } from "@/lib/investigator";
-import { ErrorBox } from "../message";
+import { ErrorBox } from "./error-box";
 import { Button } from "../ui/button";
 import { AnswerView } from "./answer";
 import { Progress, type Step } from "./progress";

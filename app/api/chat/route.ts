@@ -1,8 +1,6 @@
 import { z } from "zod";
-import { handleChat } from "@/lib/chat/service";
 import { BACKEND_URL } from "@/lib/investigator";
 import { serverClient } from "@/lib/supabase/server";
-import type { StreamEvent } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -48,23 +46,5 @@ export async function POST(req: Request) {
     return proxyInvestigator(s.session.access_token, parsed.data, req.signal);
   }
 
-  const enc = new TextEncoder();
-  let gate!: (status: number) => void;
-  const first = new Promise<number>((r) => (gate = r));
-  const stream = new ReadableStream({
-    async start(controller) {
-      let open = true;
-      const send = (e: StreamEvent) => {
-        gate(200);
-        if (open) try { controller.enqueue(enc.encode(`event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`)); } catch { open = false; }
-      };
-      const { status } = await handleChat(db, parsed.data, send);
-      gate(status);
-      try { controller.close(); } catch { /* client went away; the run has still committed */ }
-    },
-  });
-  const status = await first;
-  if (status === 404) return Response.json({ error: "not_found" }, { status: 404 });
-  if (status === 409) return Response.json({ error: "busy", message: "A reply is already in progress for this chat." }, { status: 409 });
-  return new Response(stream, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
+  return Response.json({ error: "legacy_chat", message: "This chat is from an earlier version and can no longer be continued. Start a new chat." }, { status: 409 });
 }
