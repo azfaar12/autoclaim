@@ -18,11 +18,11 @@ backend/.env
 .venv/
 __pycache__/
 .pytest_cache/
-data/automaker-research/chat-*
 .claude/
 
-# Corpus documents are not redistributed; manifest.json (names, sources, checksums) stays tracked
+# Corpus documents are not redistributed. Only the shared manifest (names, sources, checksums) is tracked.
+# Documents attached to a single chat are private: their files and manifest.uploads.json are never committed.
+data/*
+!data/automaker-research/
 data/automaker-research/*
 !data/automaker-research/manifest.json
-
-data/

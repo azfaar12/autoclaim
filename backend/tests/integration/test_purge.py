@@ -85,7 +85,7 @@ def test_sweeper_removes_files_of_chats_that_no_longer_exist(world):
     for n in (orphan, stray_old, stray_new):
         (d / n).write_bytes(b"x")
     old = time.time() - 2 * 3600
-    os.utime(d / stray_old, (old, old))
+    os.utime(d / stray_old, (old, old)); os.utime(d / orphan, (old, old))
     m = json.loads((d / "manifest.json").read_text()); m["files"].append(_entry(orphan, gone)); (d / "manifest.json").write_text(json.dumps(m))
     assert set(purge.sweep_orphans(dry_run=True)["orphans"]) == {orphan, stray_old}
     res = purge.sweep_orphans()
@@ -114,3 +114,37 @@ def test_delete_endpoint_checks_the_caller_and_deletes(world):
     app.dependency_overrides[current_user] = lambda: {"sub": world["uid"]}
     r = TestClient(app).delete(f"/v1/conversations/{world['cid']}")
     assert r.status_code == 200 and r.json()["files_removed"] == 1 and not (world["dir"] / world["name"]).exists()
+
+
+def test_sweeper_never_deletes_the_upload_of_a_chat_created_while_it_runs(world, monkeypatch):
+    """The manifest is read first and the chats afterwards, so a chat that already has an upload in the manifest is already in the database."""
+    d, uid = world["dir"], world["uid"]
+    real = purge.load_manifest
+    made = {}
+
+    def read_then_create_chat(root=None):
+        m = real(root)
+        with db.connect() as c:                                          # a user opens a chat and attaches a file right after the manifest was read
+            cid = str(c.execute("insert into conversations (owner_id,title,kind) values (%s,'purge-race','investigator') returning id", (uid,)).fetchone()[0])
+            c.commit()
+        made["cid"] = cid
+        name = f"chat-{cid[:8]}-fresh.pdf"
+        (d / name).write_bytes(b"%PDF-1.4 x"); old = time.time() - 7200; os.utime(d / name, (old, old))
+        mm = json.loads((d / "manifest.json").read_text()); mm["files"].append(_entry(name, cid)); (d / "manifest.json").write_text(json.dumps(mm))
+        made["name"] = name
+        return m
+    monkeypatch.setattr(purge, "load_manifest", read_then_create_chat)
+    try:
+        purge.sweep_orphans()
+        assert (d / made["name"]).exists()
+    finally:
+        monkeypatch.setattr(purge, "load_manifest", real)
+        with db.connect() as c:
+            c.execute("delete from conversations where id=%s", (made["cid"],)); c.commit()
+
+
+def test_sweeper_keeps_young_files_even_when_their_chat_is_missing(world):
+    gone = str(uuid.uuid4()); name = f"chat-{gone[:8]}-young.pdf"
+    (world["dir"] / name).write_bytes(b"x")
+    m = json.loads((world["dir"] / "manifest.json").read_text()); m["files"].append(_entry(name, gone)); (world["dir"] / "manifest.json").write_text(json.dumps(m))
+    assert purge.sweep_orphans()["removed"] == 0 and (world["dir"] / name).exists()

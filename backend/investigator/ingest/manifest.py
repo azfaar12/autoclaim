@@ -16,9 +16,36 @@ class FileCheck:
     pages: int | None = None
 
 
+UPLOADS = "manifest.uploads.json"
+
+
+def _chat_entry(e: dict) -> bool:
+    return bool((e.get("upload") or {}).get("conversation_id"))
+
+
 def load_manifest(root: Path | None = None) -> dict:
+    """The shared corpus (manifest.json, tracked in git) together with the documents attached to single chats (manifest.uploads.json, never committed)."""
     root = root or corpus_dir()
-    return json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    m = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    extra = root / UPLOADS
+    if extra.exists():
+        have = {e["file"] for e in m["files"]}
+        m["files"] = m["files"] + [e for e in json.loads(extra.read_text(encoding="utf-8")).get("files", []) if e["file"] not in have]
+    return m
+
+
+def save_manifest(m: dict, root: Path | None = None) -> None:
+    """Write the manifest back, keeping chat-attached documents out of the tracked file. Atomic: a crash never leaves a half-written file."""
+    root = root or corpus_dir()
+    shared = {**m, "files": [e for e in m["files"] if not _chat_entry(e)]}
+    private = {"files": [e for e in m["files"] if _chat_entry(e)]}
+    for name, body in (("manifest.json", shared), (UPLOADS, private)):
+        path = root / name
+        if name == UPLOADS and not private["files"] and not path.exists():
+            continue
+        tmp = root / (name + ".tmp")
+        tmp.write_text(json.dumps(body, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(path)
 
 
 def sha256_file(path: Path) -> str:

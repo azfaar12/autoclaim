@@ -85,14 +85,14 @@ def add_document(file: UploadFile = File(...), company: str = Form(...), doc_kin
         raise HTTPException(404, "conversation not found")
     data = file.file.read(up.MAX_BYTES + 1)
     try:
-        return up.add_document(data, file.filename or "document", company, doc_kind, reporting_period or None, publication_date or None, conversation_id=conversation_id or None)
+        return up.add_document(data, file.filename or "document", company, doc_kind, reporting_period or None, publication_date or None, conversation_id=conversation_id or None, uploader=user["sub"])
     except up.UploadError as e:
         raise HTTPException(422, str(e)) from None
 
 
 @router.get("/corpus/documents/status")
 def document_status(file: str, user: dict = Depends(current_user)):
-    return up.job_status(file)
+    return up.job_status(file, user["sub"])
 
 
 @router.delete("/conversations/{conversation_id}")

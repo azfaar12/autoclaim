@@ -9,7 +9,6 @@ If a file cannot be deleted, nothing else is deleted and the caller gets an erro
 The sweeper (`sweep_orphans`) is the backup: it removes files and manifest entries of chats that no longer exist.
 """
 from __future__ import annotations
-import json
 import logging
 import re
 import threading
@@ -20,7 +19,7 @@ from pathlib import Path
 from investigator.core.config import corpus_dir
 from investigator.db import connection as db
 from investigator.ingest import upload as up
-from investigator.ingest.manifest import load_manifest
+from investigator.ingest.manifest import load_manifest, save_manifest
 
 log = logging.getLogger(__name__)
 CHAT_FILE = re.compile(r"^chat-[0-9a-f]{8}-", re.I)
@@ -37,12 +36,6 @@ def _inside(root: Path, p: Path) -> bool:
         return True
     except ValueError:
         return False
-
-
-def _write_manifest(root: Path, m: dict) -> None:
-    tmp = root / "manifest.json.tmp"
-    tmp.write_text(json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(root / "manifest.json")
 
 
 def _remove_files(names: set[str], conversation_ids: set[str]) -> list[str]:
@@ -64,7 +57,7 @@ def _remove_files(names: set[str], conversation_ids: set[str]) -> list[str]:
         if entries:
             drop = {e["file"] for e in entries}
             m["files"] = [e for e in m["files"] if e["file"] not in drop]
-            _write_manifest(root, m)
+            save_manifest(m, root)
     for n in removed:
         up.JOBS.pop(n, None)
     return removed
@@ -88,26 +81,45 @@ def purge_conversation(conversation_id: str, owner_id: str) -> dict:
     return {"files_removed": len(removed)}
 
 
+def _age(p: Path) -> float:
+    try:
+        return time.time() - p.stat().st_mtime
+    except OSError:
+        return float("inf")                                   # the file is already gone: only its manifest entry is left
+
+
 def sweep_orphans(dry_run: bool = False) -> dict:
-    """Remove chat files and manifest entries whose chat no longer exists. Safe to run at any time."""
+    """Remove chat files and manifest entries whose chat no longer exists. Safe to run at any time.
+
+    Order matters: the manifest is read first and the chats are looked up afterwards, so any chat that already has an upload in the manifest
+    is already in the database. Files younger than an hour are never touched (an upload may still be registering).
+    """
     root = corpus_dir()
-    with db.connect() as c:
-        live = {str(r[0]) for r in c.execute("select id from conversations").fetchall()}
-    found: list[str] = []
     with up._lock:
         m = load_manifest(root)
         registered = {e["file"] for e in m["files"]}
-        orphan_entries = [e for e in m["files"] if (e.get("upload") or {}).get("conversation_id") and e["upload"]["conversation_id"] not in live]
-        names = {e["file"] for e in orphan_entries}
-        now = time.time()
-        for p in root.glob("chat-*"):                        # files that never got a manifest entry (a crash between writing and registering)
-            if p.is_file() and CHAT_FILE.match(p.name) and p.name not in registered and now - p.stat().st_mtime > GRACE_SECONDS:
-                names.add(p.name)
+        by_chat: dict[str, set[str]] = {}
+        for e in m["files"]:
+            cid = (e.get("upload") or {}).get("conversation_id")
+            if cid and _age(root / e["file"]) > GRACE_SECONDS:
+                by_chat.setdefault(cid, set()).add(e["file"])
+        strays = {p.name for p in root.glob("chat-*") if p.is_file() and CHAT_FILE.match(p.name) and p.name not in registered and _age(p) > GRACE_SECONDS}
+    with db.connect() as c:                                   # after the manifest read, so a chat created in between is seen as live
+        live = {str(r[0]) for r in c.execute("select id from conversations where id = any(%s::uuid[])", ([k for k in by_chat if _is_uuid(k)],)).fetchall()}
+    gone = {cid: files for cid, files in by_chat.items() if cid not in live}
+    names = set(strays).union(*gone.values()) if gone else set(strays)
     if dry_run:
         return {"orphans": sorted(names), "removed": 0}
-    if names:
-        found = _remove_files(names, {e["upload"]["conversation_id"] for e in orphan_entries})
-    return {"orphans": sorted(names), "removed": len(found)}
+    removed = _remove_files(names, set(gone)) if names else []
+    return {"orphans": sorted(names), "removed": len(removed)}
+
+
+def _is_uuid(v: str) -> bool:
+    try:
+        uuid.UUID(v)
+        return True
+    except (ValueError, TypeError):
+        return False
 
 
 _started = False

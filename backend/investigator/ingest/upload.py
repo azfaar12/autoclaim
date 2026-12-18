@@ -5,7 +5,6 @@ the original bytes are hash-pinned in the manifest, and the user's date/company 
 """
 from __future__ import annotations
 import hashlib
-import json
 import re
 import threading
 from datetime import date
@@ -13,13 +12,14 @@ from pathlib import Path
 
 from investigator.core.config import corpus_dir
 from investigator.ingest import ingest as ing
-from investigator.ingest.manifest import load_manifest
+from investigator.ingest.manifest import load_manifest, save_manifest
 
 MAX_BYTES = 25 * 1024 * 1024
 COMPANIES = ("ford", "gm", "other")
 DOC_KINDS = {"sales_release": "Sales / deliveries release", "filing": "Filing or earnings release", "recall_notice": "Recall or dealer notice", "other": "Other document"}
 _lock = threading.Lock()
 _import_lock = threading.Lock()
+OWNERS: dict[str, str] = {}                  # file -> id of the user who uploaded it: only that user can read its import status
 JOBS: dict[str, dict] = {}                   # file -> {"status": processing|imported|failed, ...}; in-memory is enough: the answer to "did it work" is also visible on the Corpus page
 
 
@@ -47,7 +47,7 @@ def sniff(data: bytes, name: str) -> str:
 
 
 def add_document(data: bytes, filename: str, company: str, doc_kind: str, reporting_period: str | None = None,
-                 publication_date: str | None = None, run_import: bool = True, conversation_id: str | None = None) -> dict:
+                 publication_date: str | None = None, run_import: bool = True, conversation_id: str | None = None, uploader: str | None = None) -> dict:
     if len(data) > MAX_BYTES:
         raise UploadError(f"The file is larger than {MAX_BYTES // (1024 * 1024)} MB.")
     if not data:
@@ -104,14 +104,15 @@ def add_document(data: bytes, filename: str, company: str, doc_kind: str, report
                                 "publication_date": pub.isoformat() if pub else None, "original_name": Path(filename).name[:200],
                                 "conversation_id": conversation_id}}
             m["files"].append(entry)
-            tmp = root / "manifest.json.tmp"
-            tmp.write_text(json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8"); tmp.replace(root / "manifest.json")
+            save_manifest(m, root)
         except Exception:
             if not adopted:
                 path.unlink(missing_ok=True)
             raise
     if not run_import:
         return {"status": "registered", "file": name}
+    if uploader:
+        OWNERS[name] = uploader
     JOBS[name] = {"status": "processing", "file": name, "message": "Importing: reading pages and building the search index…"}
     threading.Thread(target=_import_job, args=(name,), daemon=True).start()
     return dict(JOBS[name])
@@ -131,5 +132,8 @@ def _import_job(name: str) -> None:
         JOBS[name] = {"status": "failed", "file": name, "message": f"Import failed: {type(e).__name__}"}
 
 
-def job_status(name: str) -> dict:
+def job_status(name: str, user_id: str | None = None) -> dict:
+    owner = OWNERS.get(name)
+    if owner and owner != user_id:                                   # someone else's upload looks exactly like a file that is not being imported
+        return {"status": "unknown", "file": name, "message": "No import is running for this file (the server may have restarted). Check the Corpus page."}
     return JOBS.get(name) or {"status": "unknown", "file": name, "message": "No import is running for this file (the server may have restarted). Check the Corpus page."}
