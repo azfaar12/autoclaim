@@ -1,6 +1,7 @@
 """FastAPI application factory: routers, security headers, request ids, redacted errors."""
 from __future__ import annotations
-import logging, uuid
+import logging, os, uuid
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -9,8 +10,16 @@ from investigator.api import health, routes_corpus, routes_investigations, route
 log = logging.getLogger("investigator")
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    if os.environ.get("ORPHAN_SWEEP", "1") != "0":              # backup for chat deletion: removes files of chats that no longer exist
+        from investigator.ingest import purge
+        purge.start_sweeper()
+    yield
+
+
 def create_app() -> FastAPI:
-    app = FastAPI(title="Ford/GM Investigator backend", docs_url=None, redoc_url=None, openapi_url=None)   # no public API explorer
+    app = FastAPI(title="Ford/GM Investigator backend", docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)   # no public API explorer
 
     @app.middleware("http")
     async def secure(request: Request, call_next):

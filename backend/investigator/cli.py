@@ -65,6 +65,12 @@ def cmd_coverage(a):
     return 0
 
 
+def cmd_purge_orphans(a):
+    from investigator.ingest import purge
+    print(json.dumps(purge.sweep_orphans(dry_run=a.dry_run), indent=1))
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="investigator")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -72,6 +78,7 @@ def main(argv=None):
     m = sub.add_parser("migrate"); m.add_argument("--status", action="store_true"); m.add_argument("revision", nargs="?", default="head"); m.set_defaults(fn=cmd_migrate)
     i = sub.add_parser("import"); i.add_argument("--only", nargs="*"); i.add_argument("--force", action="store_true"); i.set_defaults(fn=cmd_import)
     sub.add_parser("fetch").set_defaults(fn=cmd_fetch)
+    o = sub.add_parser("purge-orphans"); o.add_argument("--dry-run", action="store_true"); o.set_defaults(fn=cmd_purge_orphans)
     sub.add_parser("coverage").set_defaults(fn=cmd_coverage)
     a = p.parse_args(argv)
     return a.fn(a)

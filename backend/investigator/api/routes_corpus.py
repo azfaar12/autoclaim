@@ -1,6 +1,8 @@
 """Corpus coverage summary."""
 from __future__ import annotations
 import json
+import logging
+import uuid
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
@@ -9,6 +11,7 @@ from investigator.api.deps import current_user
 from investigator.db import connection as db
 
 router = APIRouter(prefix="/v1")
+log = logging.getLogger(__name__)
 
 
 @router.get("/corpus/summary")
@@ -90,6 +93,20 @@ def add_document(file: UploadFile = File(...), company: str = Form(...), doc_kin
 @router.get("/corpus/documents/status")
 def document_status(file: str, user: dict = Depends(current_user)):
     return up.job_status(file)
+
+
+@router.delete("/conversations/{conversation_id}")
+def delete_conversation(conversation_id: str, user: dict = Depends(current_user)):
+    """Delete one of the caller's chats together with every document uploaded into it (files, extracted text, cached findings)."""
+    from investigator.ingest import purge
+    try:
+        uuid.UUID(conversation_id)
+        return {"ok": True, **purge.purge_conversation(conversation_id, user["sub"])}
+    except (ValueError, LookupError):
+        raise HTTPException(404, "conversation not found") from None
+    except purge.PurgeError:
+        log.exception("could not delete the files of conversation %s", conversation_id[:8])
+        raise HTTPException(500, "The chat's documents could not be deleted, so the chat was kept. Please try again.") from None
 
 
 @router.get("/corpus/documents")
