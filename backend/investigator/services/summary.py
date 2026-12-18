@@ -97,7 +97,7 @@ def stream_summary(payload: dict, route: str, emit: Callable[[str, dict], None],
                     return {**fallback, "note": f"summary failed: {type(e).__name__}"}
                 emit("summary_replaced", {"reason": "trying another model"})
         text = "".join(buf).strip()
-        bad = guardrails.unverified_numbers(text, allowed_text(payload))
+        bad = guardrails.unverified_numbers(text, allowed_text(payload), payload.get("question", ""))
         unsupported_cause = bool(SUMMARY_CAUSAL.search(text)) and not SUMMARY_CAUSAL.search(allowed_text(payload))
         if unsupported_cause:
             emit("summary_replaced", {"reason": "summary stated a cause or contribution that the facts do not"})

@@ -1,3 +1,4 @@
+import pytest
 import json, pytest
 from investigator.core import guardrails as g
 from investigator.graph import planner
@@ -44,7 +45,36 @@ def test_summary_number_check():
     payload = "612,095 545,522 -66,573 -10.9% F-Series 14,727 22.1%"
     assert g.unverified_numbers("Sales fell 66,573 units, or 10.9%, led by 14,727 F-Series.", payload) == set()
     assert g.unverified_numbers("Sales fell 70,000 units.", payload) == {"70000"}
-    assert g.unverified_numbers("In Q3 2025 sales fell.", payload) == set()
+    assert g.unverified_numbers("In Q3 2025 sales fell.", payload, "Why did sales fall in Q3 2025?") == set()      # periods the user asked about are fine
+    assert g.unverified_numbers("In Q3 2025 sales fell.", payload) == {"Q3", "2025"}                                          # but the facts mention neither
+
+
+FACTS = "Ford sold 1,995,912 vehicles in 2023, up 7.1% from 1,863,000 in 2022. Q3 2025 net EBIT impact $700 million. Program 25B45, F-150, form 10-K."
+
+
+@pytest.mark.parametrize("text", [
+    "Ford sold 1,995,912 vehicles in 2023, up 7.1% from 1,863,000 in 2022.",
+    "Ford sold about 2 million vehicles, up 7% from 2022.",            # rounded, as a reader would say it
+    "That is 1.99 million, or 7.1 percent more.",                      # cut rather than rounded
+    "The tariff hit was about $700M in Q3 2025.", "The hit was $700 million.",
+    "Three models are listed; the F-150 and the 10-K are named.",      # counts and names are not measurements
+    "Ford sold roughly two million vehicles.",
+])
+def test_real_figures_are_not_flagged(text):
+    assert g.unverified_numbers(text, FACTS) == set()
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Ford sold about 9 million vehicles, up 8% in 2019.", {"9 million", "8 %", "2019"}),
+    ("Ford sold 1,995,913 vehicles.", {"1995913"}),
+    ("It was a 3.5x jump.", {"3.5 x"}),
+    ("Sales were about nine million.", {"nine million"}),
+    ("Sales rose twelve percent.", {"twelve percent"}),
+    ("Ford lost $1.2 billion.", {"1.2 billion"}),
+    ("In Q4 sales fell.", {"Q4"}),
+])
+def test_invented_figures_are_flagged(text, expected):
+    assert g.unverified_numbers(text, FACTS) == expected
 
 
 def test_redaction():
