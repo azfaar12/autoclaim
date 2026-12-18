@@ -62,7 +62,13 @@ docs/                            guardrails.md, adr/, media/ (README screenshots
 
 ## How a question flows
 
-`planner.plan()` picks a route → `graph/runner.py` runs coordinator → sales (deterministic builder, or the SQL agent for route `sql`) → optional Filings/Quality model agents → join → validate → `investigation_service` streams SSE events (`headline`, `token`, `summary_final`, `answer_ready`, `done`) and persists the payload. The UI (`components/investigator/chat.tsx`, `answer.tsx`) renders those events.
+`planner.plan()` picks a route → `graph/runner.py` runs coordinator → sales (deterministic builder, or the general agent for route `sql`) → optional Filings/Quality model agents → join → validate → `investigation_service` streams SSE events (`headline`, `token`, `summary_final`, `answer_ready`, `done`) and persists the payload. The UI (`components/investigator/chat.tsx`, `answer.tsx`) renders those events.
+
+Canned builders answer one story each. A question that names something outside that story (another model, powertrain, period or subject) must go to the general path: see `_outside()` and `_outside_q3_2025()` in `graph/planner.py`. When in doubt, route to `sql`. The general agent (`agents/sql_agent.py`) makes one model call that plans a SQL query over the analytics views and/or a filing text search; the summary model then gets the rows and quotes, and its figures are checked against them.
+
+Follow-ups: `graph/followup.py` completes a short message ("what about 2024?", "and the Mustang?") from the last three turns kept in the chat's saved state (`turns`, written by the server only). Rules run first and cost nothing; one small model call is made only when a message looks like a follow-up and no rule completed it. The result is screened like any question, may only use numbers already in the chat, and is shown to the user as "Understood as: …". Declined questions are not remembered.
+
+Deleting a chat goes through the backend (`ingest/purge.py`, `DELETE /v1/conversations/{id}`): files and manifest entries first, then cached findings, then the row. Do not delete conversations directly from Next.js or SQL, or uploaded files stay on disk (the sweeper is only the backup). Chats with private documents bypass `agent_cache`.
 
 ## Adding a question type
 
@@ -80,7 +86,7 @@ docs/                            guardrails.md, adr/, media/ (README screenshots
 
 ## Model and rate limits
 
-Groq free tier: 8,000 tokens/minute and 100 requests/day on `openai/gpt-oss-120b`. Agents run one at a time (`limits.LLM_SLOT`), results are cached in `agent_cache`, and `gpt-oss-20b` is the fallback. Keep prompts small. When both models are limited the deterministic answer must still be returned. Tests must not depend on a live model unless marked as such.
+Groq free tier: 8,000 tokens/minute and 100 requests/day on `openai/gpt-oss-120b`. Agents run one at a time (`limits.LLM_SLOT`), results are cached in `agent_cache`, `gpt-oss-20b` is the fallback and `qwen/qwen3.8-27b` (`GROQ_THIRD_MODEL`) is third for the summary and the general agent. A general question costs about two requests and the per-minute limit allows roughly two per minute. Keep prompts small. When both models are limited the deterministic answer must still be returned. Tests must not depend on a live model unless marked as such.
 
 ## Conventions
 

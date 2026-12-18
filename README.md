@@ -18,7 +18,7 @@ Every number links to the source page it came from, calculations are shown, and 
 | **Verified answers** | Numbers come from typed tools over parsed sales tables, recall records and filings. A validator checks each claim in code before it is shown. |
 | **Streaming summary** | A model writes a short plain-language summary and streams it. Every figure in it is checked against the verified result, and the summary is discarded if one does not match. |
 | **Source viewer** | Click any `[n]` to open the exact PDF page with the extracted row highlighted. |
-| **Ad hoc questions** | A read-only SQL agent answers analysis the fixed question types do not cover, and shows the query it ran. |
+| **Ad hoc questions** | Questions the fixed question types do not cover are answered from a read-only query over the figures and a search of the filing text, with the query and quotes shown. |
 | **Your own documents** | Add a document to the shared corpus, or attach one to a single chat so only that chat can read and cite it. |
 | **Honest gaps** | A coverage page shows which quarters and sources are in the corpus, which are missing, and why. |
 | **Forecasts** | A transparent seasonal projection with backtest error. It is always labelled an estimate, never a measured fact. |
@@ -51,6 +51,8 @@ Every number links to the source page it came from, calculations are shown, and 
 </details>
 
 ## Architecture
+
+A longer explanation of every part is in [`docs/architecture.md`](docs/architecture.md).
 
 ```mermaid
 flowchart LR
@@ -125,6 +127,10 @@ The planner is rule-based and picks a route per question:
 
 ### SQL agent
 
+This is the general path. One model call plans a SELECT and, when the question is about something a company said, a filing text search. The summary is written from the returned rows and quotes, and discarded if it contains a figure that is not in them.
+
+Follow-up messages such as "what about 2024?" are completed from the last three questions of the same chat before they are routed. Short patterns are handled by rules at no cost; a model is asked only when a message clearly depends on earlier turns and no rule fits. The answer shows how the message was understood.
+
 For questions the fixed routes cannot answer. The model sees five curated views in an `analytics` schema (`sales_figures`, `annual_us_sales`, `recall_campaigns`, `recall_vehicles`, `documents`) and writes one SELECT. Application code then:
 
 1. parses it with `sqlglot`: one statement, SELECT only, `analytics` views only, no risky functions;
@@ -181,7 +187,7 @@ Open http://localhost:3000, choose **Try as guest**, and ask a question.
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase client (browser-safe) |
 | `DATABASE_URL` | Postgres pooler string. **Server side only.** |
 | `GROQ_API` | Groq key. **Server side only.** |
-| `GROQ_MODEL`, `GROQ_FALLBACK_MODEL`, `GROQ_TPM` | Primary model (default `openai/gpt-oss-120b`), fallback (`openai/gpt-oss-20b`), per-minute token budget |
+| `GROQ_MODEL`, `GROQ_FALLBACK_MODEL`, `GROQ_THIRD_MODEL`, `GROQ_TPM` | Primary model (default `openai/gpt-oss-120b`), fallback (`openai/gpt-oss-20b`), third model for summaries and general questions (`qwen/qwen3.8-27b`), per-minute token budget |
 | `CORPUS_DIR` | Where the documents live (`data/automaker-research`) |
 | `BACKEND_URL` | FastAPI address (`http://127.0.0.1:8000`) |
 | `INVESTIGATOR_MODE` | `auto` (default) or `deterministic` (tools only, no model) |
@@ -232,10 +238,10 @@ docs/                            guardrails, ADRs, acceptance results, process f
 
 ## Known limits
 
-- **Groq free tier:** 8,000 tokens/minute and 100 requests/day on `gpt-oss-120b`. Agents run one at a time inside a token budget, results are cached, and the 20b model takes over when the first is exhausted. When both are limited you get the verified answer with a "partial" note.
+- **Groq free tier:** 8,000 tokens/minute and 100 requests/day on `gpt-oss-120b`. Agents run one at a time inside a token budget, results are cached, and the 20b model, then Qwen, take over when the first is exhausted. A general question costs about two requests. When both are limited you get the verified answer with a "partial" note.
 - **Data window:** Ford quarterly U.S. totals run from Q3 2023 to Q3 2026. Earlier years rely on partial releases and 10-K annual tables. GM deliveries cover 2024 Q2 to 2025 Q3. The coverage page shows every gap.
 - **Not established by the data:** lost sales caused by a delivery hold, dealer inventory, and causes that no document states. The app says so rather than guessing.
-- Chat-attached documents stay on disk after the chat is deleted. Only their database rows are removed.
+- Deleting a chat deletes its uploaded documents completely: files, manifest entries, extracted text and cached findings. If a file cannot be deleted the chat is kept so you can retry. A background sweeper (every 6 hours and at startup; `ORPHAN_SWEEP=0` turns it off, `uv run python -m investigator.cli purge-orphans --dry-run` previews it) removes leftovers of chats that no longer exist.
 - Uploads are open to any signed-in user. Set `INGEST_ENABLED=0` to turn them off.
 
 ## Tech
