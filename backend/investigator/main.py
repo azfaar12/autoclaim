@@ -12,6 +12,8 @@ log = logging.getLogger("investigator")
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
+    from investigator.core import logs
+    logs.install()                                              # uvicorn may configure its handlers after the app object exists
     if os.environ.get("ORPHAN_SWEEP", "1") != "0":              # backup for chat deletion: removes files of chats that no longer exist
         from investigator.ingest import purge
         purge.start_sweeper()
@@ -19,6 +21,8 @@ async def _lifespan(_app: FastAPI):
 
 
 def create_app() -> FastAPI:
+    from investigator.core import logs
+    logs.install()                                              # redact secrets in every log line, tracebacks included
     app = FastAPI(title="Ford/GM Investigator backend", docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)   # no public API explorer
 
     @app.middleware("http")

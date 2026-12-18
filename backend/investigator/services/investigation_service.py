@@ -3,7 +3,7 @@
 The worker thread owns persistence, so a browser disconnect never loses a finished answer; the SSE generator only relays events.
 """
 from __future__ import annotations
-import json, queue, threading, time, traceback, uuid
+import json, logging, queue, threading, time, uuid
 from datetime import date
 from typing import Callable, Iterator
 from psycopg.rows import dict_row
@@ -34,6 +34,9 @@ FOLLOWUPS = {
     "coverage": ["Why did Ford sell fewer vehicles in the U.S. in Q3 2025?"],
     "unsupported": ["Why did Ford sell fewer vehicles in the U.S. in Q3 2025?", "When were the most Ford vehicles recalled?", "What can we say about Ford sales over the next two years?"],
 }
+
+
+log = logging.getLogger(__name__)
 
 
 class NotFound(Exception): ...
@@ -214,7 +217,7 @@ class InvestigationService:
             q.put(("answer_ready", {"run_id": str(run_id), "message_id": str(ans_id), "payload": payload}))
             q.put(("done", {"run_id": str(run_id), "status": status, "seconds": round(time.time() - t0, 1)}))
         except Exception as e:
-            traceback.print_exc()
+            log.exception("investigation run failed")
             kind = "rate_limit" if isinstance(e, ProviderLimit) else "data"
             msg = "The investigation could not be completed. Your question is saved; retry to run it again."
             try:
@@ -223,7 +226,7 @@ class InvestigationService:
                     c.execute("update investigation_runs set status='failed', error=%s, finished_at=now() where id=%s", (redact(str(e), 300), run_id))
                     self._release(conn, conversation_id, user_id)
             except Exception:
-                traceback.print_exc()
+                log.exception("could not record the failure")
             q.put(("error", {"kind": kind, "message": msg, "run_id": str(run_id)}))
             q.put(("done", {"run_id": str(run_id), "status": "failed"}))
         finally:
