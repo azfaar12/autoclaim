@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 
 from investigator.core import config
 from investigator.core.guardrails import redact, screen_question
+from investigator.graph import followup
 from investigator.graph.runner import Runner
 from investigator.services import summary as summ
 from investigator.agents.factory import ProviderLimit
@@ -178,12 +179,12 @@ class InvestigationService:
         t0 = time.time()
         try:
             state_in = (conv["saved_filters"] or {}).get("investigator", {}) if isinstance(conv["saved_filters"], dict) else {}
-            state_in.update({k: v for k, v in filters.items() if v})
+            state_in.update({k: v for k, v in filters.items() if v and k != "turns"})   # the remembered turns are written by the server only
             with self.conn_factory() as _c:
                 state_in["has_documents"] = _c.execute("select 1 from sources where scope_conversation_id=%s limit 1", (conversation_id,)).fetchone() is not None
             runner = Runner(self.conn_factory, emit, self.mode, conversation_id=str(conversation_id))
             ans, meta = runner.run(message, state_in)
-            payload_for_summary = {"direct_answer": ans.direct_answer, "claims": [{"text": c.text, "status": c.status} for c in ans.claims],
+            payload_for_summary = {"question": meta.get("question_used", message), "sections": ans.sections, "direct_answer": ans.direct_answer, "claims": [{"text": c.text, "status": c.status} for c in ans.claims],
                                    "gaps": ans.gaps, "scope": ans.scope, "tables": ans.tables, "derived": {k: v.__dict__ for k, v in ans.derived.items()}}
             summary = summ.stream_summary(payload_for_summary, meta["route"], emit, runner.ctx.deadline, runner.use_llm)
             with conn.cursor() as c:
@@ -201,7 +202,8 @@ class InvestigationService:
                     c.execute("delete from run_events where run_id=%s", (run_id,))
                     c.executemany("insert into run_events (run_id, seq, event, data) values (%s,%s,%s,%s)",
                                   [(run_id, i, name, Jsonb(data)) for i, (name, data) in enumerate(events, 1)])
-                    new_state = {"cutoff": meta["cutoff"], "last_route": meta["route"], "last_run_id": str(run_id)}
+                    new_state = {"cutoff": meta["cutoff"], "last_route": meta["route"], "last_run_id": str(run_id),
+                                 "turns": followup.remember(state_in, meta.get("question_used", message), summary["text"], meta["route"])}
                     c.execute("update investigation_runs set status=%s, state=%s, mode=%s, tool_calls=%s, llm_calls=%s, answer_message_id=%s, finished_at=now() where id=%s",
                               (status, Jsonb(new_state), meta["mode"], meta["tool_calls"], meta["llm_calls"], ans_id, run_id))
                     new_filters = dict(conv["saved_filters"] or {}) if isinstance(conv["saved_filters"], dict) else {}

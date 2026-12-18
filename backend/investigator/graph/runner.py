@@ -11,7 +11,7 @@ from typing import Annotated, Any, Callable, TypedDict
 from langgraph.graph import StateGraph, START, END
 
 from investigator.agents import factory as ag, sql_agent
-from investigator.graph import planner as inv
+from investigator.graph import planner as inv, followup
 from investigator.domain import builders
 from investigator.domain.answers import Answer, Claim
 from investigator.domain.evidence import Evidence
@@ -78,16 +78,23 @@ class Runner:
         try:
             tb = Toolbox(conn, None, self.conversation_id)
             ans = None
+            busy = None                                              # set when the model's rate limit stopped a general question
             if pl.route == "sql" and config.groq_key() and os.environ.get("SQL_AGENT", "1") != "0":
                 self.emit("branch_start", {"agent": "sql", "filter": {"route": "sql"}})
                 try:
-                    ans = sql_agent.answer(self.ctx, conn, s["question"])
+                    ans = sql_agent.answer(self.ctx, conn, s["question"], tb, pl.cutoff)
+                except ag.ProviderLimit as e:
+                    busy = e
+                    self.emit("partial_failure", {"agent": "sql", "reason": str(e), "retry_after": e.retry_after})
                 except Exception as e:                       # any failure falls back to the plain explanation below
                     self.emit("partial_failure", {"agent": "sql", "reason": f"SQL agent unavailable: {str(e)[:120]}", "retry_after": None})
                 if ans is not None:
-                    self.emit("tool_finish", {"agent": "sql", "tool": "run_sql", "args": {}, "rows": sum(len(t.get("rows", [])) for t in ans.tables[:1]), "ms": int((time.time() - t0) * 1000), "status": "ok"})
+                    self.emit("tool_finish", {"agent": "sql", "tool": "run_sql", "args": {}, "rows": sum(len(t.get("rows", [])) for t in ans.tables if t.get("title") != "Query used"), "ms": int((time.time() - t0) * 1000), "status": "ok"})
             if ans is None:
                 ans = builders.build_answer(tb, pl, s["question"])
+                if busy:
+                    wait = f"in about {int(busy.retry_after) + 1} seconds" if busy.retry_after and busy.retry_after < 120 else "later"
+                    ans.direct_answer = f"The AI service has reached its usage limit, so I couldn't look that up. Please ask again {wait}."
             self.ctx.tool_calls += len(tb.events)
             per: dict[str, dict] = {}
             for e in tb.events:
@@ -105,6 +112,11 @@ class Runner:
             {"agent": a, "status": "complete", "ms": d["ms"] if a != "sales" else total_ms,
              "detail": f"deterministic tools: {d['calls']} call(s), {d['rows']} row(s)"} for a, d in per.items()]}
 
+    def _has_private_documents(self, conn) -> bool:
+        if not self.conversation_id:
+            return False
+        return conn.execute("select 1 from sources where scope_conversation_id=%s limit 1", (self.conversation_id,)).fetchone() is not None
+
     def _llm_branch(self, kind: str, task: str, pl, question: str = "") -> dict:
         t0 = time.time()
         self.emit("branch_start", {"agent": kind, "filter": {"task": task[:120], "available_by": str(pl.cutoff) if pl.cutoff else None}})
@@ -117,7 +129,8 @@ class Runner:
         try:
             version = cache.corpus_version(conn)
             key = cache.make_key(pl.route, kind, question or task, pl.cutoff, version, config.groq_model())
-            hit = cache.get(conn, key)
+            private = self._has_private_documents(conn)       # findings may quote this chat's private documents: never share them through the cache
+            hit = None if private else cache.get(conn, key)
             if hit:
                 for eid, blob in hit.get("registry", {}).items():
                     self.ctx.register(eid, blob)
@@ -130,7 +143,7 @@ class Runner:
             ok = [v for v in verdicts if v.ok]
             rejected = [{"text": v.claim.text, "notes": v.notes} for v in verdicts if not v.ok]
             claims = [{"agent": kind, "text": v.claim.text, "status": v.status, "evidence": v.claim.evidence_ids, "notes": v.notes} for v in ok]
-            if ok:
+            if ok and not private:
                 reg = {e: self.ctx.registry.get(e, "")[:600] for c in claims for e in c["evidence"]}
                 cache.put(conn, key, pl.route, kind, version, {"claims": claims, "registry": reg})
             return {"agent_claims": claims, "branch_status": [{"agent": f"{kind} (model agent)", "status": "complete", "ms": int((time.time() - t0) * 1000),
@@ -197,8 +210,11 @@ class Runner:
         return g.compile()
 
     def run(self, question: str, state_in: dict | None = None) -> tuple[Answer, dict]:
-        out = self.build().invoke({"question": question, "state_in": state_in or {}, "branch_status": [], "agent_claims": [], "notes": []})
+        res = followup.resolve(self.ctx, question, state_in, self.use_llm)         # "what about 2024?" becomes a standalone question
+        out = self.build().invoke({"question": res.question, "state_in": state_in or {}, "branch_status": [], "agent_claims": [], "notes": []})
         meta = {"route": out["plan"].route, "cutoff": str(out["plan"].cutoff) if out["plan"].cutoff else None,
                 "tool_calls": self.ctx.tool_calls, "llm_calls": self.ctx.llm_calls, "tokens": self.ctx.tokens_used, "branches": out.get("branch_status", []),
-                "seconds": round(time.time() - self.t0, 1), "mode": "llm" if self.use_llm else "deterministic"}
+                "seconds": round(time.time() - self.t0, 1), "mode": "llm" if self.use_llm else "deterministic", "question_used": res.question}
+        if res.changed:
+            meta["interpreted_as"] = res.question
         return out["answer"], meta
