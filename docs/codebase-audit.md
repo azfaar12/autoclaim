@@ -6,57 +6,25 @@ Date: 2026-12-18. Scope: the FastAPI backend, the Next.js app, the Supabase sche
 
 **Not reviewed in depth:** the PDF and HTML importers (`ingest/sales_pdf.py`, `narrative.py`, `catalog.py`), the model-agent prompts and claim validator (`agents/factory.py`), the deterministic builders' arithmetic (`domain/builders.py`, `calc.py`) and the legacy EconCompare front end. These need a separate pass.
 
-## Status
-
-Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and 0011 are applied to the live database). Finding 15 was left as is and finding 11 was declined. Findings 2, 5, 6, 8, 9, 10 and 12 are still open.
-
 ## Summary
 
 | # | Severity | Finding | Status |
 |---|---|---|---|
-| 1 | Critical | Any signed-in user, including guests, can read every chat's private documents straight from the database API | Verified |
-| 2 | High | Any signed-in user, including guests, can add documents to the shared corpus that everyone's answers then cite | Code-read |
-| 3 | High | The summary number check lets invented figures through (any single digit, any year) | Verified |
-| 4 | High | The SQL agent's only barrier is a text validator; it connects as the database owner | Code-read |
-| 5 | Medium | Guest sign-ups let one person use up the shared model quota | Code-read |
-| 6 | Medium | Users can change chat state and delete chats directly, bypassing the server | Code-read |
-| 7 | Medium | The orphan sweeper can delete a brand-new chat's upload (race) | Code-read |
-| 8 | Medium | Expensive endpoints have no per-user limit (page rendering, uploads) | Code-read |
-| 9 | Medium | Follow-up rules can repeat the previous question or change the wrong year | Verified |
-| 10 | Medium | In-memory limits and locks assume one server process | Code-read |
-| 11 | Low | Injection screen refuses legitimate questions and is easy to bypass | Verified |
-| 12 | Low | Off-topic short messages spend a model request as "follow-ups" | Verified |
-| 13 | Low | `manifest.json` is git-ignored although the docs say it is tracked | Verified |
-| 14 | Low | Legacy EconCompare code is still shipped | Code-read |
-| 15 | Low | No security headers or CSP on the web app | Code-read |
-| 16 | Low | Job status endpoint is not owner-checked | Code-read |
-| 17 | Low | Unredacted exception text goes to server logs; unvalidated link scheme | Code-read |
+| 1 | High | Any signed-in user, including guests, can add documents to the shared corpus that everyone's answers then cite | Code-read |
+| 2 | Medium | Guest sign-ups let one person use up the shared model quota | Code-read |
+| 3 | Medium | Users can change chat state and delete chats directly, bypassing the server | Code-read |
+| 4 | Medium | Expensive endpoints have no per-user limit (page rendering, uploads) | Code-read |
+| 5 | Medium | Follow-up rules can repeat the previous question or change the wrong year | Verified |
+| 6 | Medium | In-memory limits and locks assume one server process | Code-read |
+| 7 | Low | Injection screen refuses legitimate questions and is easy to bypass | Verified; declined by decision |
+| 8 | Low | Off-topic short messages spend a model request as "follow-ups" | Verified |
+| 9 | Low | No security headers or CSP on the web app | Code-read; left by decision |
+
+Eight findings from the original report are resolved and listed at the end. Open findings were renumbered 1 to 9 in severity order.
 
 ---
 
-## 1. Critical: private documents are readable by every signed-in user
-
-**Where:** `backend/alembic/sql/0002_investigator_sources.sql` (lines 236-238), unchanged by revision `0007`.
-
-**What happens.** Revision 0002 created a read policy `using (true)` for the role `authenticated` on `sources`, `source_versions`, `passages`, `source_tables`, `source_cells` and the other corpus tables. Revision 0007 later added `sources.scope_conversation_id` to make a document private to one chat, but the policy was never narrowed. The privacy rules live only in backend code (`Toolbox._cut()` and the analytics views).
-
-**Verified against the live database:** the policies on `sources`, `passages`, `source_versions`, `source_tables` and `source_cells` all read `SELECT ... TO authenticated USING (true)`, and `authenticated` has `SELECT` on `public.sources`. There is currently one chat-private document in the database.
-
-**Exploit.** Supabase exposes tables through its REST API to anyone holding the public publishable key (it ships to every browser) and a valid session. A guest session takes one click ("Try as guest"). That session can call `/rest/v1/passages?select=text,source_version_id` or `/rest/v1/sources?select=file,scope_conversation_id` and read the full text of every user's chat-attached documents, bypassing the backend entirely.
-
-**Impact.** Breaks rule 5 in `CLAUDE.md` ("Chat-private documents stay private") for every user. Uploaded documents can be confidential.
-
-**Fix.** An additive migration (`0010`):
-- Replace the read policy on `sources` with: `scope_conversation_id is null or exists (select 1 from conversations c where c.id = scope_conversation_id and c.owner_id = auth.uid())`.
-- Replace the policies on `source_versions`, `passages`, `source_tables` and `source_cells` with the same test through their parent source.
-- Alternatively, revoke `SELECT` on these tables from `authenticated` and `anon`. The backend uses the owner connection and the web app does not read them through the REST API, so this is the simplest and safest option.
-- Add a test that connects as the `authenticated` role (`set local role authenticated; set local request.jwt.claims ...`) and asserts that another chat's passages return zero rows.
-
-**Effort:** small. **Do this first.**
-
----
-
-## 2. High: anyone signed in can write to the shared corpus
+## 1. High: anyone signed in can write to the shared corpus
 
 **Where:** `backend/investigator/api/routes_corpus.py` (`add_document`), `ingest/upload.py`.
 
@@ -74,45 +42,7 @@ Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and
 
 ---
 
-## 3. High: the "every number is verified" check has large holes
-
-**Where:** `backend/investigator/core/guardrails.py`, `unverified_numbers()`; used by `services/summary.py`.
-
-**What happens.** The check accepts any number matching `20\d\d`, `[1-4]` or `0?[1-9]` without comparing it to the payload (`years_ok=True` is the default everywhere). It also ignores number words and magnitudes ("million", "two thousand", "half").
-
-**Verified.** With the payload "Ford sold 1,995,912 vehicles in 2023, up 7.1% from 1,863,000 in 2022", this model sentence passes with no unverified numbers:
-
-> "Ford sold about 9 million vehicles, up 8% in 2019."
-
-"Ford sold roughly two million vehicles" also passes, and only decimals such as "3.5x" are caught.
-
-**Impact.** Rule 1 ("the model never produces a measured number") is the product's central promise. A summary can state a wrong magnitude, a wrong single-digit percentage, or a wrong year, and it is shown under "every figure in it was checked against the verified result".
-
-**Fix.**
-- Only allow years and quarters that appear in the question or in the payload.
-- Check every digit sequence, including single digits followed by `%`, `x`, `million`, `billion`, `thousand`, `k`, or a unit.
-- Normalise magnitude words ("9 million" becomes 9,000,000) and require a match within rounding tolerance of a payload value.
-- Treat number words ("two million", "half", "double") as numbers, or reject them.
-- Add regression tests with exactly the sentences above.
-
----
-
-## 4. High: the SQL agent relies on one text validator and runs as the database owner
-
-**Where:** `agents/sql_agent.py` (`validate_sql`, `run_sql`); `db/connection.py`.
-
-**What happens.** The backend connects as the project owner (`postgres`, which bypasses row-level security; verified). The SQL agent's safety is the sqlglot allow-list (one statement, `SELECT` only, listed views, listed functions) plus a read-only transaction and a 6 second timeout.
-
-**Impact.** The model writes the SQL from the user's text. If sqlglot and PostgreSQL ever parse a statement differently (a function sqlglot types rather than treats as `Anonymous`, a syntax form the walker does not visit), the query runs with owner rights and can read `auth.users`, every chat, every message and every private document. The read-only transaction does not stop reads.
-
-**Fix.** Defence in depth with a dedicated role:
-- Create `analytics_reader` (`NOLOGIN`) with `USAGE` on `analytics` and `SELECT` on the five views only.
-- In `run_sql`, `set local role analytics_reader` after the transaction starts, so even a validator bypass can only reach those views.
-- Add tests that a query against `public.sources` and `auth.users` fails at the database, not only in the validator.
-
----
-
-## 5. Medium: guest sign-ups defeat the usage limits
+## 2. Medium: guest sign-ups defeat the usage limits
 
 **Where:** `app/login/page.tsx` (`signInAnonymously`), `services/investigation_service.py` (`_bump_usage`).
 
@@ -124,7 +54,7 @@ Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and
 
 ---
 
-## 6. Medium: users can change server-owned state and delete chats directly
+## 3. Medium: users can change server-owned state and delete chats directly
 
 **Where:** RLS policies `own conversations`, `own messages` (`for all to authenticated`).
 
@@ -138,19 +68,7 @@ Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and
 
 ---
 
-## 7. Medium: sweeper race can delete a new chat's upload
-
-**Where:** `ingest/purge.py`, `sweep_orphans()`.
-
-**What happens.** It reads the set of live conversation ids first and the manifest afterwards. A chat created, and a document uploaded to it, between those two reads has a manifest entry whose chat is not in the stale set, so the file is deleted.
-
-**Impact.** Rare but destructive: a user's new upload disappears. The window is small, but the sweeper also runs at startup and every 6 hours.
-
-**Fix.** Read the manifest first, then check each candidate against the database immediately before deleting it, and require the chat to be missing for a minimum time.
-
----
-
-## 8. Medium: no limits on expensive requests
+## 4. Medium: no limits on expensive requests
 
 **Where:** `routes_sources.py` (`source_page`), `routes_corpus.py`.
 
@@ -162,7 +80,7 @@ Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and
 
 ---
 
-## 9. Medium: follow-up rules can give a wrong or repeated question
+## 5. Medium: follow-up rules can give a wrong or repeated question
 
 **Where:** `graph/followup.py`.
 
@@ -178,7 +96,7 @@ Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and
 
 ---
 
-## 10. Medium: single-process assumptions
+## 6. Medium: single-process assumptions
 
 **Where:** `core/limits.py` (`LLM_SLOT`, token budgets, `_EXHAUSTED`), `ingest/upload.py` (`JOBS`, `_lock`).
 
@@ -190,7 +108,7 @@ Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and
 
 ---
 
-## 11. Low: the injection screen is both too strict and too weak
+## 7. Low: the injection screen is both too strict and too weak
 
 **Where:** `core/guardrails.py` (`INJECTION`).
 
@@ -202,7 +120,7 @@ Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and
 
 ---
 
-## 12. Low: off-topic short messages cost a model request
+## 8. Low: off-topic short messages cost a model request
 
 **Where:** `graph/followup.py` (`looks_like_followup`).
 
@@ -212,46 +130,11 @@ Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and
 
 ---
 
-## 13. Low: `manifest.json` is ignored by git
-
-**Verified.** `git check-ignore` shows `.gitignore` line 28 (`data/`) ignoring `data/automaker-research/manifest.json`, so the negation on a later line has no effect, and no file under `data/` is tracked. `CLAUDE.md` and the README say the manifest is tracked. A fresh clone cannot run `import`.
-
-**Fix.** Use `data/*` with `!data/automaker-research/` rules, or commit the manifest with `git add -f`, and correct the docs either way.
-
----
-
-## 14. Low: legacy EconCompare code is still shipped
-
-**Where:** `app/api/chat` (non-investigator branch), `app/api/starters`, `lib/agent`, `lib/tools`, `lib/import`, `components/chat.tsx`, `components/message.tsx`.
-
-**Impact.** More code to maintain and a second model path with its own prompts. `/api/starters` keeps an in-memory cache shared across users. The migrations must keep protecting the old tables.
-
-**Fix.** Remove it if unused, or isolate it behind a clear feature flag.
-
----
-
-## 15. Low: no security headers or CSP on the web app
+## 9. Low: no security headers or CSP on the web app
 
 **Where:** `next.config.ts` has no `headers()`. The backend sets `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options`; the Next.js pages do not.
 
 **Fix.** Add `Content-Security-Policy`, `frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` (and HSTS at the edge).
-
----
-
-## 16. Low: upload job status has no owner check
-
-**Where:** `GET /v1/corpus/documents/status?file=` returns the in-memory job for any file name.
-
-**Impact.** A user who knows or guesses another chat's file name (`chat-<8 hex>-…`) can read its import message. The chance is small and the content is minimal.
-
-**Fix.** Check the file's chat ownership before returning status.
-
----
-
-## 17. Low: logging and link handling
-
-- Exceptions are printed with `traceback.print_exc()` and `log.exception`, so database error text can reach logs unredacted (only stored errors go through `redact`). Redact in a logging filter.
-- `publisher_url` is rendered as an `href` without checking the scheme. The value comes from the trusted manifest today; allow only `https:` for defence in depth.
 
 ---
 
@@ -265,9 +148,23 @@ Fixed on 2026-12-18: findings 1, 3, 4, 7, 13, 14, 16 and 17 (migrations 0010 and
 
 ## Suggested order of work
 
-1. Finding 1 (migration and test). Rotate nothing; no secret was exposed, but private document text may have been readable.
-2. Findings 2 and 3 (uploads restricted, number check tightened).
-3. Finding 4 (dedicated read-only role).
-4. Findings 5, 6, 7 and 8.
-5. Findings 9 and 12 (follow-up fixes) with new tests.
-6. The Low items as time allows.
+1. Findings 1 to 5 (uploads restricted to an admin role, guest quota, server-owned chat state, per-user limits, follow-up fixes) with new tests.
+2. Finding 6 when a second server process is planned.
+3. Findings 7 to 9 as time allows (7 and 9 were deliberately not changed).
+
+## Resolved on 2026-12-18
+
+Fixed in commits `da5f593` to `dbcce54`; migrations 0010 and 0011 are applied to the live database. The detailed write-ups were removed from this report; the code, tests and `docs/guardrails.md` describe the current behaviour.
+
+| Original # | Severity | Finding | Fix |
+|---|---|---|---|
+| 1 | Critical | Every signed-in user could read private documents through the database API | Migration 0010 revokes `anon` and `authenticated` access to all 20 corpus tables; `test_db_privileges.py` proves it. |
+| 3 | High | The number check let invented figures through | `unverified_numbers` checks every figure (to the precision shown), spelled-out amounts, years and quarters. |
+| 4 | High | The SQL agent relied on a text validator and ran as the database owner | It runs as the `analytics_reader` role (migration 0011); the validator also allow-lists typed functions. |
+| 7 | Medium | The sweeper could delete a new chat's upload | Manifest read first, files under one hour are skipped, both orderings tested. |
+| 13 | Low | `manifest.json` was git-ignored | It is tracked; chat uploads go to the untracked `manifest.uploads.json`. |
+| 14 | Low | Legacy EconCompare code shipped | Removed, with its tests, scripts and five packages. Old chats show a notice. |
+| 16 | Low | Import status had no owner check | Visible only to the uploader. |
+| 17 | Low | Raw exception text in logs; unchecked link scheme | All log output is redacted; links render only if `https:`. |
+
+Related changes made afterwards: linked findings for SQL answers (sales figures only), plain-text summary and full-width answer text, the query shown as a strip joined to its table, no chart for a column that repeats one value, and no first-person ("I") wording in user-facing messages.
