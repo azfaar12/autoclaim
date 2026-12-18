@@ -26,3 +26,6 @@ data/*
 !data/automaker-research/
 data/automaker-research/*
 !data/automaker-research/manifest.json
+
+# Local design references
+UI_inspo/
