@@ -64,3 +64,9 @@ export function splitAnswer(text: string): { heading: string; body: string } {
   }
   return { heading, body };
 }
+
+/** A link is only rendered when it is a plain https URL (never javascript:, data: or http:). */
+export function safeHttps(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  try { const u = new URL(url); return u.protocol === "https:" ? u.href : undefined; } catch { return undefined; }
+}

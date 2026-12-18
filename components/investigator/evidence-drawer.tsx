@@ -1,7 +1,7 @@
 "use client";
 import { ExternalLink, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { InvEvidence } from "@/lib/investigator";
+import { safeHttps, type InvEvidence } from "@/lib/investigator";
 
 interface Cell { row_idx: number; row_label: string; col_name: string; raw: string | null; status: string; bbox: number[] | null }
 interface Tbl { page: number; title: string; review_status: string; cells: Cell[] }
@@ -97,7 +97,7 @@ export function EvidenceDrawer({ ev, onClose: onCloseNow }: { ev: InvEvidence; o
           </section>)}
         <div className="mt-4 flex flex-wrap gap-3 pb-4 text-sm">
           {ev.source_id && <a className="inline-flex min-h-10 items-center gap-1 underline" href={`/api/inv/sources/${ev.source_id}/file`} target="_blank" rel="noopener noreferrer">Open source document<ExternalLink className="size-3.5" aria-hidden /></a>}
-          {ev.publisher_url && <a className="inline-flex min-h-10 items-center gap-1 underline" href={ev.publisher_url} target="_blank" rel="noopener noreferrer">Publisher page<ExternalLink className="size-3.5" aria-hidden /></a>}
+          {safeHttps(ev.publisher_url) && <a className="inline-flex min-h-10 items-center gap-1 underline" href={safeHttps(ev.publisher_url)} target="_blank" rel="noopener noreferrer">Publisher page<ExternalLink className="size-3.5" aria-hidden /></a>}
         </div>
       </div>
     </div>
