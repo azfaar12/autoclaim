@@ -109,6 +109,7 @@ HINTS = ("Notes: sales_figures.company is 'ford' or 'gm'; period is like '2025Q3
          "recall_campaigns.makes is an array of upper-case makes, e.g. makes @> ARRAY['FORD']. Never sum vehicles_potentially_affected across campaigns as if they were distinct vehicles; say 'campaign-level populations' if you total them. "
          "annual_us_sales holds both basis 'us_sales' and 'us_wholesales' and repeats a year once per source document: filter basis = 'us_sales' unless wholesales are asked for, and use DISTINCT. "
          "Its powertrain is 'total', 'electric', 'hybrid' or 'internal_combustion'. Recall component text is upper case. "
+         "For sales_figures also select its evidence_id column in the final SELECT, one row per figure (when the same period appears in several documents keep the newest publication_date, e.g. DISTINCT ON (period, label) ... ORDER BY period, label, publication_date DESC inside a subquery), so each figure can link to its source page. "
          "Return at most 50 rows with ORDER BY. Use only the listed views.")
 
 PROMPT = (ag.UNTRUSTED_NOTE + "You plan how to answer a question about Ford and GM U.S. sales, NHTSA recalls and company filings. "
@@ -260,10 +261,25 @@ def answer(ctx, conn, question: str, tb, cutoff: date | None = None):
         log.warning("general question: query failed: %s | %s", error, out.sql)
         if not quotes:
             return None
-    return _build(question, out, cols, rows or [], quotes, cutoff)
+    return _build(question, out, cols, rows or [], quotes, cutoff, _known_evidence(conn, cols, rows or []))
 
 
-def _build(question: str, out: SqlOut, cols, rows: list, quotes: list[dict], cutoff):
+def _known_evidence(conn, cols, rows: list) -> set[str]:
+    """Evidence ids in the result that really exist as sales observations; anything else the model typed is ignored."""
+    if not cols or "evidence_id" not in cols:
+        return set()
+    i = cols.index("evidence_id")
+    ids = sorted({r[i] for r in rows[:MAX_ROWS] if isinstance(r[i], str) and len(r[i]) < 300})
+    if not ids:
+        return set()
+    return {x[0] for x in conn.execute("select evidence_id from sales_observations where evidence_id = any(%s)", [ids]).fetchall()}
+
+
+def _cell(v) -> str:
+    return f"{v:,}" if isinstance(v, (int, float)) and not isinstance(v, bool) and not (isinstance(v, int) and 1900 <= v <= 2100) else str(v)
+
+
+def _build(question: str, out: SqlOut, cols, rows: list, quotes: list[dict], cutoff, known: set[str] | None = None):
     from investigator.domain.answers import Answer, Claim
     from investigator.domain.evidence import Evidence
     a = Answer(question, "", {"company": None, "geography": None, "metric": None, "baseline": None, "current": None, "cutoff": str(cutoff) if cutoff else None})
@@ -271,17 +287,30 @@ def _build(question: str, out: SqlOut, cols, rows: list, quotes: list[dict], cut
     if shown and all(v is None for r in shown for v in r.values()):      # an aggregate over nothing is not a result
         shown = []
     title = out.title.strip().rstrip(".") or "Result"
+    linked = 0
+    if shown and "evidence_id" in shown[0]:
+        from investigator.tools.toolbox import parse_ev
+        seen: set[str] = set()
+        for r in shown:
+            eid = r.pop("evidence_id", None)
+            if not eid or eid not in (known or set()) or eid in seen or linked >= 10:
+                continue
+            seen.add(eid)
+            file, ref, loc = parse_ev(eid)
+            text = ", ".join(f"{k.replace('_', ' ')} {_cell(v)}" for k, v in r.items() if v is not None)
+            a.claims.append(Claim(text, "measured", [a.ev(Evidence(file, ref, loc, None, text[:200]))]))
+            linked += 1
     if shown:
         a.tables.append({"title": title, "rows": shown})
-        a.gaps.append("These figures come from a lookup the AI wrote over the loaded documents, so individual rows are not linked to a source page. You can open the query to check them.")
+        a.gaps.append("These figures come from a lookup the AI wrote over the loaded documents. Open the query to check it." + (" Each finding links to the page it was read from." if linked else " Individual rows are not linked to a source page."))
     for q in quotes:
         ev = a.ev(Evidence(q["file"], q["ref"], q["locator"], None, q["quote"]))
         a.claims.append(Claim(f"{q['company_name']} {q['doc_type']} published {q['publication_date']}: “{q['quote']}”", "attributed_by_company", [ev]))
     if not shown and not quotes:
-        a.direct_answer = "I couldn't find this in the documents I have."
+        a.direct_answer = "The data for this question is not available in the loaded documents."
         a.claims.append(Claim("Nothing in the loaded documents matched this question.", "unsupported", []))
     else:
-        where = " and ".join(w for w, on in (("the table below", shown), ("the quotes under Findings", quotes)) if on)
+        where = " and ".join(w for w, on in (("the table below", shown), ("the findings", quotes or linked)) if on)
         a.direct_answer = f"{title}. See {where}."
     if out.sql and cols is not None:
         a.tables.append({"title": "Query used", "rows": [{"sql": out.sql}]})
