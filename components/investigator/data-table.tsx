@@ -1,6 +1,6 @@
 "use client";
 import { ChevronDown } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
 export const pretty = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 export const isNum = (v: unknown) => typeof v === "number" || (typeof v === "string" && /^-?\d[\d,]*(\.\d+)?%?$/.test(v.trim()));
@@ -23,7 +23,19 @@ export function orderCols(cols: string[], rows: Record<string, unknown>[]): stri
 
 /** A readable data table: sentence-case headers, right-aligned tabular numbers, a magnitude bar on the main numeric column, the peak row quietly highlighted,
  *  long tables folded to ten rows, horizontal scroll with an edge fade on narrow screens. */
-export function DataTable({ title, rows, note, bare }: { title?: string; rows: Record<string, unknown>[]; note?: string; bare?: boolean }) {
+/** The query behind a table: a quiet strip joined to the table's bottom edge, closed by default. */
+export function QueryFoot({ sql }: { sql: string }) {
+  return (
+    <details className="group border-t border-border text-xs">
+      <summary className="press flex min-h-9 cursor-pointer select-none list-none items-center gap-1.5 px-4 text-muted hover:text-fg marker:hidden [&::-webkit-details-marker]:hidden">
+        <ChevronDown className="size-3.5 -rotate-90 transition-transform duration-300 group-open:rotate-0 motion-reduce:transition-none" aria-hidden />Show query
+      </summary>
+      <pre className="scroll-x mx-4 mb-3 whitespace-pre rounded-lg bg-bg p-3 leading-relaxed" tabIndex={0}>{sql}</pre>
+    </details>
+  );
+}
+
+export function DataTable({ title, rows, note, bare, foot }: { title?: string; rows: Record<string, unknown>[]; note?: string; bare?: boolean; foot?: ReactNode }) {
   const cols = useMemo(() => orderCols(Object.keys(rows[0] ?? {}).filter((c) => rows.every((r) => typeof r[c] !== "object" || r[c] === null)), rows), [rows]);
   const numeric = useMemo(() => cols.filter((c) => !IDENT.test(c) && rows.every((r) => r[c] == null || isNum(r[c]))), [cols, rows]);
   const barCol = numeric.find((c) => /affected|vehicles|estimate|units|total|value|sales/i.test(c)) ?? numeric[0];
@@ -76,6 +88,7 @@ export function DataTable({ title, rows, note, bare }: { title?: string; rows: R
           <ChevronDown className={`size-3.5 transition-transform duration-300 ${all ? "rotate-180" : ""}`} aria-hidden />{all ? "Show fewer rows" : `Show all ${rows.length} rows`}
         </button>)}
       {note && <p className="border-t border-border px-4 py-2 text-xs text-muted">{note}</p>}
+      {foot}
     </figure>
   );
 }

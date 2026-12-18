@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { splitAnswer, type InvClaim, type InvEvidence, type InvPayload, type InvTable } from "@/lib/investigator";
 import { ChartCard, ForecastChart, chartSpec } from "./charts";
-import { DataTable } from "./data-table";
+import { DataTable, QueryFoot } from "./data-table";
 import { EvidenceDrawer } from "./evidence-drawer";
 
 const STATUS: Record<InvClaim["status"], { label: string; cls: string }> = {
@@ -59,7 +59,7 @@ function Contribution({ rows, onEv, bare }: { rows: any[]; onEv: (id: string) =>
   );
 }
 
-function GenericTable({ t, onEv, plain }: { t: InvTable; onEv: (id: string) => void; plain?: boolean }) {
+function GenericTable({ t, onEv, plain, sql }: { t: InvTable; onEv: (id: string) => void; plain?: boolean; sql?: string }) {
   if (t.branches) return null;
   const rows = t.rows as any[] | undefined;
   if (rows?.length && "model" in rows[0] && "diff" in rows[0] && "q2" in rows[0] && "q3" in rows[0]) {
@@ -67,9 +67,7 @@ function GenericTable({ t, onEv, plain }: { t: InvTable; onEv: (id: string) => v
     if (chartSpec(crows)) return <ChartCard title={(t.title as string) ?? "Details"} rows={crows} table={<Contribution rows={rows} onEv={onEv} bare />} />;
     return <div><h3 className="headline mb-2 text-sm font-semibold">{(t.title as string) ?? "Details"}</h3><Contribution rows={rows} onEv={onEv} /></div>;
   }
-  if (t.title === "Query used" && typeof rows?.[0]?.sql === "string")
-    return (<details className="group rounded-2xl border border-border bg-card px-4 py-2.5 text-sm"><summary className="press cursor-pointer select-none list-none font-medium text-muted marker:hidden [&::-webkit-details-marker]:hidden">Show the query that produced this table</summary>
-      <pre className="scroll-x mt-2 whitespace-pre rounded-lg bg-bg p-3 text-xs leading-relaxed" tabIndex={0}>{rows[0].sql}</pre></details>);
+  const foot = sql ? <QueryFoot sql={sql} /> : undefined;
   const rest = Object.entries(t).filter(([k]) => k !== "title");
   const hasTable = rest.some(([, v]) => Array.isArray(v) && v.length && typeof v[0] === "object");
   return (
@@ -79,7 +77,7 @@ function GenericTable({ t, onEv, plain }: { t: InvTable; onEv: (id: string) => v
         if (Array.isArray(v) && v.length && typeof v[0] === "string") return (<div key={k}><h4 className="text-xs font-medium text-muted">{label(k)}</h4><ul className="mt-0.5 list-disc pl-5">{v.map((x: string, i: number) => <li key={`${i}-${x}`} className="break-words">{x}</li>)}</ul></div>);
         if (Array.isArray(v) && v.length && typeof v[0] === "object") {
           const rws = v as Record<string, unknown>[], ttl = k === "rows" ? (t.title as string | undefined) : label(k);
-          return chartSpec(rws) && !plain ? <ChartCard key={k} title={ttl} rows={rws} table={<DataTable bare rows={rws} />} /> : <DataTable key={k} title={ttl} rows={rws} />;
+          return chartSpec(rws) && !plain ? <ChartCard key={k} title={ttl} rows={rws} table={<DataTable bare rows={rws} />} foot={foot} /> : <DataTable key={k} title={ttl} rows={rws} foot={foot} />;
         }
         if (typeof v === "string" || typeof v === "number") return (<p key={k}><span className="text-muted">{label(k)}: </span>{String(v)}</p>);
         return null;
@@ -94,23 +92,26 @@ export function AnswerView({ p, onFollowup, canAct, followups }: { p: InvPayload
   const order = useMemo(() => Object.keys(p.evidence), [p.evidence]);
   const { heading, body } = splitAnswer(p.direct_answer);
   const show = (id: string) => { const e = p.evidence[id]; if (e) setOpen(e); };
-  const tables = p.tables.filter((t) => !t.branches);
+  const isQuery = (t: InvTable) => t.title === "Query used" && typeof (t.rows as Record<string, unknown>[] | undefined)?.[0]?.sql === "string";
+  const queryTable = p.tables.find(isQuery);
+  const tables = p.tables.filter((t) => !t.branches && !isQuery(t));
+  const sqlText = queryTable ? String((queryTable.rows as Record<string, unknown>[])[0].sql) : undefined;
+  const sqlHome = sqlText ? tables.findIndex((t) => Array.isArray(t.rows) && t.rows.length > 0) : -1;
   const estTable = tables.find((t) => Array.isArray(t.rows) && (t.rows as Record<string, unknown>[])[0] && "estimate" in (t.rows as Record<string, unknown>[])[0] && "low" in (t.rows as Record<string, unknown>[])[0]);
   const histTable = tables.find((t) => Array.isArray(t.rows) && (t.rows as Record<string, unknown>[])[0] && "vehicles" in (t.rows as Record<string, unknown>[])[0] && "quarter" in (t.rows as Record<string, unknown>[])[0]);
   return (
     <article aria-label="Investigation result">
       {p.meta?.interpreted_as && <p className="mb-1 text-xs text-muted">Understood as: {p.meta.interpreted_as}</p>}
       {heading && <h2 className="headline text-lg font-semibold">{heading}</h2>}
-      {body && (p.summary?.source !== "model" || !heading) && <p className="mt-2 max-w-[68ch] text-sm leading-relaxed">{body}</p>}
+      {body && (p.summary?.source !== "model" || !heading) && <p className="mt-2 text-sm leading-relaxed">{body}</p>}
       {p.summary?.source === "model" && (
-        <section className="mt-3 rounded-xl surface p-3" aria-label="Summary">
-          <p className="whitespace-pre-wrap text-sm">{p.summary.text}</p>
-          <p className="mt-1 text-[11px] text-muted">AI-written summary ({p.summary.model}); every figure in it was checked against the verified result below.</p>
+        <section className="mt-2" aria-label="Summary">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed">{p.summary.text}</p>
         </section>)}
       {p.sections && p.sections.length > 0 && (
         <div className="mt-4 space-y-3" aria-label="Details">
           {p.sections.map((s) => (
-            <section key={s.heading} className="max-w-[68ch]">
+            <section key={s.heading}>
               <h3 className="headline text-sm font-semibold">{s.heading}</h3>
               <p className={`mt-0.5 text-sm leading-relaxed ${/^how to read/i.test(s.heading) ? "text-muted" : ""}`}>{s.text}</p>
             </section>))}
@@ -123,7 +124,7 @@ export function AnswerView({ p, onFollowup, canAct, followups }: { p: InvPayload
         const paired = !!estTable && !!histTable && (isEst || isHist);
         return (<section key={i} className="mt-5 space-y-3">
           {paired && isEst && <ForecastChart title="Ford U.S. sales: reported quarters and estimate" history={histTable!.rows as Record<string, unknown>[]} estimate={estTable!.rows as Record<string, unknown>[]} />}
-          <GenericTable t={t} onEv={show} plain={paired} />
+          <GenericTable t={t} onEv={show} plain={paired} sql={i === sqlHome ? sqlText : undefined} />
         </section>);
       })}
       {p.gaps.length > 0 && (
