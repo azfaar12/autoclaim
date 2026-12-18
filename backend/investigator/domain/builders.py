@@ -22,7 +22,7 @@ def _hold_rows(tb: Toolbox) -> list[dict]:
 
 def build_answer(tb: Toolbox, pl: Plan, question: str) -> Answer:
     if pl.route == "refused":
-        a = Answer(question, pl.clarification or "I can't help with that request.", {"company": None, "geography": None, "metric": None, "baseline": None, "current": None, "cutoff": None})
+        a = Answer(question, pl.clarification or "This request can't be answered here.", {"company": None, "geography": None, "metric": None, "baseline": None, "current": None, "cutoff": None})
         return a
     if pl.route in ("ford_sequential", "ford_models"):
         return ans.answer_ford_sequential(tb.sales_store())
@@ -47,8 +47,8 @@ def build_answer(tb: Toolbox, pl: Plan, question: str) -> Answer:
     if pl.route == "forecast":
         return _forecast(tb, question, pl.window_years or 5)
     on_topic = pl.route == "sql" or re.search(r"\bford|\bgm\b|general motors|chevrolet|chevy|lincoln|buick|gmc|cadillac|f-?150|f-series|silverado|mustang|bolt|recall|sales|sold|deliver|filing|10-?[kq]|earnings|nhtsa|dealer|vehicle|truck|revenue|wholesale|quarter", question.lower())
-    msg = ("I couldn't turn that into something I can check against the Ford and GM documents I have. Name a company, a period and what you want to know, for example “Ford U.S. sales in Q3 2025”."
-           if on_topic else "That's outside what I can help with here. I answer questions about Ford and GM sales, recalls and filings.")
+    msg = ("This question can't be checked against the Ford and GM documents as written. Name a company, a period and what you want to know, for example “Ford U.S. sales in Q3 2025”."
+           if on_topic else "That is outside what this assistant covers: Ford and GM sales, recalls and filings.")
     a = Answer(question, msg, {"company": None, "geography": None, "metric": None, "baseline": None, "current": None, "cutoff": None})
     return a
 
@@ -245,7 +245,7 @@ def _forecast(tb: Toolbox, question: str, window_years: int) -> Answer:
     res = fc.project(periods, values) if periods else fc.Result(False, "no quarterly history is available")
     first_ev = best[periods[0]][1] if periods else None
     if not res.ok:
-        a.direct_answer = f"I can't produce a projection from the corpus: {res.reason}."
+        a.direct_answer = f"A projection can't be produced from the loaded documents: {res.reason}."
         a.claims.append(Claim("The history needed for a seasonal projection is not available.", "unsupported", []))
         a.gaps.append(res.reason or "insufficient history")
         return a
@@ -484,10 +484,10 @@ def _document(tb: Toolbox, question: str) -> Answer:
         a.direct_answer = "No document is attached to this chat. Use Add document next to the message box to attach one."
         return a
     if not hits:
-        a.direct_answer = f"I couldn't find passages about that in {names}. Try different key words from the document."
+        a.direct_answer = f"No passages about that were found in {names}. Try different key words from the document."
         a.gaps.append("Only the attached documents were searched.")
         return a
-    a.direct_answer = f"I found {len(hits)} relevant passage{'s' if len(hits) != 1 else ''} in {names}. The most relevant is on page {hits[0]['page']}."
+    a.direct_answer = f"Found {len(hits)} relevant passage{'s' if len(hits) != 1 else ''} in {names}. The most relevant is on page {hits[0]['page']}."
     for h in hits:
         ev = a.ev(Evidence(h["file"], h["ref"], h["locator"], None, h["excerpt"]))
         txt = " ".join(h["excerpt"].split())

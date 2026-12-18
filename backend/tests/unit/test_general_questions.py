@@ -82,4 +82,4 @@ def test_figure_not_in_the_retrieved_rows_is_discarded(monkeypatch):
 def test_nothing_found_says_so_without_calling_the_model(monkeypatch):
     a = _build("q", plan_out(), ["units"], [(None,)], [], None)
     llm, out = summarise(monkeypatch, a, "x")
-    assert "couldn't find" in a.direct_answer and llm.prompt == "" and out["source"] == "deterministic"
+    assert "is not available" in a.direct_answer and llm.prompt == "" and out["source"] == "deterministic"

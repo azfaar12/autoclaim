@@ -16,6 +16,6 @@ describe("splitAnswer", () => {
     expect(r.body.startsWith("If the recent trend fades")).toBe(true);
   });
   it("leaves a single sentence alone", () => {
-    expect(splitAnswer("I couldn't find this in the documents I have.")).toEqual({ heading: "I couldn't find this in the documents I have.", body: "" });
+    expect(splitAnswer("The data for this question is not available in the loaded documents.")).toEqual({ heading: "The data for this question is not available in the loaded documents.", body: "" });
   });
 });

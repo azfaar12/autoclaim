@@ -94,7 +94,7 @@ class Runner:
                 ans = builders.build_answer(tb, pl, s["question"])
                 if busy:
                     wait = f"in about {int(busy.retry_after) + 1} seconds" if busy.retry_after and busy.retry_after < 120 else "later"
-                    ans.direct_answer = f"The AI service has reached its usage limit, so I couldn't look that up. Please ask again {wait}."
+                    ans.direct_answer = f"The AI service has reached its usage limit, so this question could not be looked up. Please ask again {wait}."
             self.ctx.tool_calls += len(tb.events)
             per: dict[str, dict] = {}
             for e in tb.events:

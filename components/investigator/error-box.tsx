@@ -4,7 +4,7 @@ import type { ErrorKind } from "@/lib/types";
 import { Button } from "../ui/button";
 
 const ERROR_TEXT: Record<ErrorKind, string> = {
-  validation: "That isn't something I can look up. Try one of the suggestions.",
+  validation: "That question can't be looked up here. Try one of the suggestions.",
   usage_limit: "You've hit this hour's limit of questions. Try again after the limit resets.",
   rate_limit: "The model is busy right now. Your question is saved. Try again in a moment.",
   provider: "The model didn't respond. Your question is saved. Try again.",
