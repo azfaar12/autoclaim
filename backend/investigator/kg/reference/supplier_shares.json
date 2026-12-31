@@ -1,0 +1,115 @@
+[
+ {
+  "company": "dana",
+  "file": "suppliers/0000026780-2026-02-27.html",
+  "quote": "Sales to Ford were $ 2,395 ( 32 %) in 2025 , $ 2,399 ( 31 %) in 2024 and $ 2,127 ( 28 %) in 2023",
+  "share_pct": {
+   "2025": 32,
+   "2024": 31,
+   "2023": 28
+  }
+ },
+ {
+  "company": "superior-industries",
+  "file": "suppliers/0000095552-2025-03-06.html",
+  "quote": "Ford 16 % 15 %",
+  "share_pct": {
+   "2024": 16,
+   "2023": 15
+  }
+ },
+ {
+  "company": "pamt",
+  "file": "suppliers/0000798287-2026-03-12.html",
+  "quote": "Ford Motor Company accounted for approximately 9%, 9% and 5% of our revenues in 2025, 2024 and 2023",
+  "share_pct": {
+   "2025": 9,
+   "2024": 9,
+   "2023": 5
+  }
+ },
+ {
+  "company": "lear",
+  "file": "suppliers/0000842162-2026-02-13.html",
+  "quote": "Ford accounted for 12%",
+  "share_pct": {
+   "2025": 12
+  }
+ },
+ {
+  "company": "gentherm",
+  "file": "suppliers/0000903129-2026-02-19.html",
+  "quote": "Ford Motor Company 8 % 9 % 7 %",
+  "share_pct": {
+   "2025": 8,
+   "2024": 9,
+   "2023": 7
+  }
+ },
+ {
+  "company": "strattec",
+  "file": "suppliers/0000933034-2026-08-28.html",
+  "quote": "In fiscal 2026, our three largest customers, General Motors Company, Ford Motor Company and Stellantis, accounted for 27%, 21% and 16%, respectively",
+  "share_pct": {
+   "2026": 21
+  }
+ },
+ {
+  "company": "stoneridge",
+  "file": "suppliers/0001043337-2026-03-16.html",
+  "quote": "In 2025, our top five customers were Volvo, PACCAR, Traton, Daimler Truck and Ford, which comprised 18%, 15%, 11%, 7% and 6% of our net sales, respectively",
+  "share_pct": {
+   "2025": 6
+  }
+ },
+ {
+  "company": "american-axle",
+  "file": "suppliers/0001062231-2026-02-13.html",
+  "quote": "Sales to Ford Motor Company (Ford) were approximately 15 % of our consolidated net sales in 2025, 13 % in 2024 and 12 % in 2023",
+  "share_pct": {
+   "2025": 15,
+   "2024": 13,
+   "2023": 12
+  }
+ },
+ {
+  "company": "visteon",
+  "file": "suppliers/0001111335-2026-02-19.html",
+  "quote": "Ford 26 % 23 % 22 %",
+  "share_pct": {
+   "2025": 26,
+   "2024": 23,
+   "2023": 22
+  }
+ },
+ {
+  "company": "universal-logistics",
+  "file": "suppliers/0001308208-2026-03-16.html",
+  "quote": "Ford accounted for approximately 6 %, 17 % and 6 %, respectively",
+  "share_pct": {
+   "2025": 6,
+   "2024": 17,
+   "2023": 6
+  }
+ },
+ {
+  "company": "cooper-standard",
+  "file": "suppliers/0001320461-2026-02-13.html",
+  "quote": "Ford 27 % 27 % 25 %",
+  "share_pct": {
+   "2025": 27,
+   "2024": 27,
+   "2023": 25
+  }
+ },
+ {
+  "company": "garrett-motion",
+  "file": "suppliers/0001735707-2026-02-19.html",
+  "quote": "our sales to Ford Motor Company (“Ford”), our third largest customer, were 11%, 10%, and 9%, respectively",
+  "share_pct": {
+   "2025": 11,
+   "2024": 10,
+   "2023": 9
+  }
+ }
+]

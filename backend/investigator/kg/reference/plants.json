@@ -1,0 +1,258 @@
+{
+ "kentucky-truck": {
+  "name": "Kentucky Truck Plant",
+  "vin_code": "E",
+  "place": [
+   "Louisville",
+   "Kentucky",
+   "United States"
+  ],
+  "wikipedia": "plants/kentucky-truck-assembly",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Kentucky Truck",
+   "Kentucky Truck Assembly"
+  ]
+ },
+ "louisville-assembly": {
+  "name": "Louisville Assembly Plant",
+  "vin_code": "U",
+  "place": [
+   "Louisville",
+   "Kentucky",
+   "United States"
+  ],
+  "wikipedia": "plants/louisville-assembly-plant",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Louisville Assembly"
+  ]
+ },
+ "dearborn-truck": {
+  "name": "Dearborn Truck Plant",
+  "vin_code": "F",
+  "place": [
+   "Dearborn",
+   "Michigan",
+   "United States"
+  ],
+  "wikipedia": "plants/dearborn-truck",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Dearborn Truck"
+  ]
+ },
+ "rouge-electric": {
+  "name": "Rouge Electric Vehicle Center",
+  "vin_code": "W",
+  "place": [
+   "Dearborn",
+   "Michigan",
+   "United States"
+  ],
+  "wikipedia": "plants/list-of-ford-factories",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Rouge Electric"
+  ],
+  "owners_mean": {
+   "f-150": "f-150-lightning"
+  }
+ },
+ "michigan-assembly": {
+  "name": "Michigan Assembly Plant",
+  "vin_code": "L",
+  "place": [
+   "Wayne",
+   "Michigan",
+   "United States"
+  ],
+  "wikipedia": "plants/michigan-assembly-plant",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Michigan Assembly"
+  ]
+ },
+ "flat-rock": {
+  "name": "Flat Rock Assembly Plant",
+  "vin_code": "5",
+  "place": [
+   "Flat Rock",
+   "Michigan",
+   "United States"
+  ],
+  "wikipedia": "plants/flat-rock-assembly-plant",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Flat Rock Assembly",
+   "Flat Rock"
+  ]
+ },
+ "chicago-assembly": {
+  "name": "Chicago Assembly Plant",
+  "vin_code": "G",
+  "place": [
+   "Chicago",
+   "Illinois",
+   "United States"
+  ],
+  "wikipedia": "plants/chicago-assembly",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Chicago Assembly"
+  ]
+ },
+ "kansas-city": {
+  "name": "Kansas City Assembly Plant",
+  "vin_code": "K",
+  "place": [
+   "Claycomo",
+   "Missouri",
+   "United States"
+  ],
+  "wikipedia": "plants/kansas-city-assembly-plant",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Kansas City Assembly",
+   "Kansas City plant"
+  ]
+ },
+ "ohio-assembly": {
+  "name": "Ohio Assembly Plant",
+  "vin_code": "D",
+  "place": [
+   "Avon Lake",
+   "Ohio",
+   "United States"
+  ],
+  "wikipedia": "plants/ohio-assembly",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Ohio Assembly"
+  ]
+ },
+ "detroit-chassis": {
+  "name": "Detroit Chassis plant",
+  "vin_code": "0",
+  "place": [
+   "Detroit",
+   "Michigan",
+   "United States"
+  ],
+  "wikipedia": "plants/list-of-ford-factories",
+  "operator": "detroit-chassis",
+  "spellings": []
+ },
+ "oakville": {
+  "name": "Oakville Assembly",
+  "vin_code": "B",
+  "place": [
+   "Oakville",
+   "Ontario",
+   "Canada"
+  ],
+  "wikipedia": "plants/oakville-assembly",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Oakville Assembly Complex",
+   "Oakville plant"
+  ]
+ },
+ "hermosillo": {
+  "name": "Hermosillo Stamping and Assembly",
+  "vin_code": "R",
+  "place": [
+   "Hermosillo",
+   "Sonora",
+   "Mexico"
+  ],
+  "wikipedia": "plants/hermosillo-stamping-assembly",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Hermosillo Assembly",
+   "Hermosillo plant"
+  ]
+ },
+ "cuautitlan": {
+  "name": "Cuautitlán Assembly",
+  "vin_code": "M",
+  "place": [
+   "Cuautitlán Izcalli",
+   "State of Mexico",
+   "Mexico"
+  ],
+  "wikipedia": "plants/cuautitlán-assembly",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Cuautitlan",
+   "Cuautitlan plant"
+  ]
+ },
+ "valencia": {
+  "name": "Valencia Assembly",
+  "vin_code": "1",
+  "place": [
+   "Valencia",
+   "Spain"
+  ],
+  "wikipedia": null,
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Valencia plant"
+  ]
+ },
+ "chennai": {
+  "name": "Chennai Assembly",
+  "vin_code": "C",
+  "place": [
+   "Chennai",
+   "Tamil Nadu",
+   "India"
+  ],
+  "wikipedia": null,
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Chennai plant"
+  ]
+ },
+ "hangzhou": {
+  "name": "Hangzhou Assembly",
+  "vin_code": "J",
+  "place": [
+   "Hangzhou",
+   "Zhejiang",
+   "China"
+  ],
+  "wikipedia": "plants/list-of-ford-factories",
+  "operator": "changan-ford",
+  "spellings": [
+   "Hangzhou plant"
+  ]
+ },
+ "cleveland-engine": {
+  "name": "Cleveland Engine Plant",
+  "place": [
+   "Brook Park",
+   "Ohio",
+   "United States"
+  ],
+  "wikipedia": "plants/cleveland-engine",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Cleveland Engine"
+  ]
+ },
+ "dearborn-engine": {
+  "name": "Dearborn Engine Plant",
+  "place": [
+   "Dearborn",
+   "Michigan",
+   "United States"
+  ],
+  "wikipedia": "plants/list-of-ford-factories",
+  "operator": "ford-motor-company",
+  "spellings": [
+   "Dearborn Engine"
+  ]
+ }
+}

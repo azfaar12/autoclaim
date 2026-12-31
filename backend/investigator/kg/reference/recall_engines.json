@@ -1,0 +1,255 @@
+{
+ "reviewed_through": "2026-11-24",
+ "recalls": {
+  "21V087000": [
+   {
+    "engine": "powerstroke-6-7",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020 F-Super Duty F350 vehicles equipped with a 6.7L diesel engine, single rear wheels (SRW), 4X4 Crew Cab, Long Box, and a 12k or 12.4k Gross Vehicle Weight Rating."
+   }
+  ],
+  "21V376000": [
+   {
+    "engine": "i4-2-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2013-2021 Transit Connect vehicles equipped with 2.5L engines."
+   }
+  ],
+  "21V534000": [
+   {
+    "engine": "ecoboost-3-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2021 Lincoln Aviator vehicles equipped with 3.0L gasoline engines."
+   }
+  ],
+  "21V536000": [
+   {
+    "engine": "powerstroke-6-7",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2021 F-350 Super Duty pickup trucks equipped with 6.7L diesel engines and Dana model 275 rear axles."
+   }
+  ],
+  "21V869000": [
+   {
+    "engine": "hybrid-2-5",
+    "quote": "Ford Motor Company (Ford) is recalling one 2021 Escape vehicle equipped with a 2.5L hybrid powertrain."
+   }
+  ],
+  "22V013000": [
+   {
+    "engine": "powerstroke-6-7",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2021 Super Duty F-250, F-350, F-450, F-550, F-600, and Medium Duty F-650 and F-750 vehicles equipped with 6.7L diesel engines."
+   }
+  ],
+  "22V149000": [
+   {
+    "engine": "hybrid-2-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2022 Corsair and 2021-2022 Escape vehicles equipped with a 2.5L Hybrid powertrain."
+   }
+  ],
+  "22V150000": [
+   {
+    "engine": "ecoboost-3-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2016-2017 Ford Expedition, Lincoln Navigator, and 2016-2018 F-150 vehicles equipped with 3.5L Ecoboost engines."
+   }
+  ],
+  "22V187000": [
+   {
+    "engine": "ecoboost-3-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2022 Lincoln Aviator vehicles equipped with the 3.0L plug-in hybrid powertrain."
+   }
+  ],
+  "22V191000": [
+   {
+    "engine": "ecoboost-1-5-i3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2022 Escape and 2021-2022 Bronco Sport vehicles equipped with 1.5L engines."
+   }
+  ],
+  "22V255000": [
+   {
+    "engine": "ti-vct-3-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2021 Explorer Police FHEV, Explorer Police 3.3L, and 2020-2022 Explorer 2.3L RWD, 3.0L PHEV, 3.3L FHEV, and 3.0L ST GAS vehicles."
+   },
+   {
+    "engine": "ecoboost-2-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2021 Explorer Police FHEV, Explorer Police 3.3L, and 2020-2022 Explorer 2.3L RWD, 3.0L PHEV, 3.3L FHEV, and 3.0L ST GAS vehicles."
+   },
+   {
+    "engine": "ecoboost-3-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2021 Explorer Police FHEV, Explorer Police 3.3L, and 2020-2022 Explorer 2.3L RWD, 3.0L PHEV, 3.3L FHEV, and 3.0L ST GAS vehicles."
+   }
+  ],
+  "22V256000": [
+   {
+    "engine": "powerstroke-6-7",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020 Super Duty F-250, F-350, F-450, and F-550 vehicles equipped with 6.7L diesel engines."
+   }
+  ],
+  "22V331000": [
+   {
+    "engine": "hybrid-2-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020 Escape and 2021 Lincoln Corsair vehicles equipped with 2.5L hybrid powertrains."
+   }
+  ],
+  "22V382000": [
+   {
+    "engine": "coyote-5-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2019-2020 Mustang vehicles equipped with 5.0L engines and manual transmissions."
+   }
+  ],
+  "22V484000": [
+   {
+    "engine": "hybrid-2-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2022 Escape, 2021-2022 Lincoln Corsair, and 2022 Maverick vehicles equipped with 2.5L HEV or PHEV engines."
+   }
+  ],
+  "22V685000": [
+   {
+    "engine": "ecoboost-2-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2022 Explorer and Ranger vehicles equipped with 2.3L engines."
+   }
+  ],
+  "22V859000": [
+   {
+    "engine": "ecoboost-1-5-i3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2023 Escape and 2021-2023 Bronco Sport vehicles equipped with 1.5L engines."
+   }
+  ],
+  "23V069000": [
+   {
+    "engine": "ecoboost-2-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2022 Explorer vehicles equipped with a 2.3L engine and 10R60 automatic transmission."
+   }
+  ],
+  "23V199000": [
+   {
+    "engine": "ecoboost-2-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2022 Explorer vehicles equipped with a 2.3L RWD, 3.3L GAS, 3.3L FHEV, or 3.0L ST powertrain."
+   },
+   {
+    "engine": "ti-vct-3-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2022 Explorer vehicles equipped with a 2.3L RWD, 3.3L GAS, 3.3L FHEV, or 3.0L ST powertrain."
+   },
+   {
+    "engine": "ecoboost-3-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2022 Explorer vehicles equipped with a 2.3L RWD, 3.3L GAS, 3.3L FHEV, or 3.0L ST powertrain."
+   }
+  ],
+  "23V380000": [
+   {
+    "engine": "hybrid-2-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2023 Escape, 2022-2023 Maverick, and 2021-2023 Corsair vehicles equipped with 2.5L HEV or PHEV engines."
+   }
+  ],
+  "23V597000": [
+   {
+    "engine": "ecoboost-2-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2023 Explorer vehicles equipped with 2.3L GTDI engines."
+   }
+  ],
+  "23V626000": [
+   {
+    "engine": "ecoboost-3-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2022 Lincoln Aviator and Ford Explorer vehicles equipped with 3.0L PHEV engines."
+   }
+  ],
+  "24V187000": [
+   {
+    "engine": "ecoboost-1-5-i3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2022-2023 Bronco Sport and 2022 Escape vehicles equipped with 1.5L engines."
+   }
+  ],
+  "24V220000": [
+   {
+    "engine": "ecoboost-2-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2024 Mustang vehicles equipped with 2.3L engines."
+   }
+  ],
+  "24V635000": [
+   {
+    "engine": "ecoboost-2-7",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2021-2022 Bronco, F-150, Edge, Explorer, Lincoln Nautilus, and Lincoln Aviator vehicles equipped with either a 2.7L or 3.0L Nano EcoBoost engine."
+   },
+   {
+    "engine": "ecoboost-3-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2021-2022 Bronco, F-150, Edge, Explorer, Lincoln Nautilus, and Lincoln Aviator vehicles equipped with either a 2.7L or 3.0L Nano EcoBoost engine."
+   }
+  ],
+  "24V685000": [
+   {
+    "engine": "ti-vct-3-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2024 Ford Explorer vehicles equipped with 3.3L Hybrid engines."
+   }
+  ],
+  "24V851000": [
+   {
+    "engine": "ecoboost-3-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2024-2025 F-150, 2024 Expedition and 2024 Lincoln Navigator vehicles equipped with a 3.5L GTDI engine."
+   }
+  ],
+  "25V198000": [
+   {
+    "engine": "ecoboost-3-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2024-2025 F-150, Expedition, and 2024 Lincoln Navigator vehicles equipped with 3.5L GTDI engines."
+   }
+  ],
+  "25V343000": [
+   {
+    "engine": "ecoboost-1-5-i3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2024-2025 Lincoln Nautilus, 2023-2025 Escape, 2023 Lincoln Corsair, 2025 Lincoln Corsair, Maverick, and Bronco Sport vehicles equipped with a 1.5L or 2.0L MPC engine and an engine block heater."
+   },
+   {
+    "engine": "ecoboost-2-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2024-2025 Lincoln Nautilus, 2023-2025 Escape, 2023 Lincoln Corsair, 2025 Lincoln Corsair, Maverick, and Bronco Sport vehicles equipped with a 1.5L or 2.0L MPC engine and an engine block heater."
+   }
+  ],
+  "25V345000": [
+   {
+    "engine": "hybrid-2-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2023 Escape, 2021-2023 Corsair, and 2022-2023 Maverick vehicles equipped with 2.5L HEV or PHEV engines that were repaired incorrectly under recall 23V380."
+   }
+  ],
+  "25V349000": [
+   {
+    "engine": "ecoboost-3-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020-2021 Lincoln Aviator vehicles equipped with 3.0L PHEV engines that were repaired incorrectly under recall 23V626."
+   }
+  ],
+  "25V467000": [
+   {
+    "engine": "ecoboost-1-5-i3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2021-2024 Bronco Sport and 2020-2022 Escape vehicles equipped with 1.5L engines."
+   }
+  ],
+  "25V489000": [
+   {
+    "engine": "powerboost-3-5",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2025 F-150 hybrid vehicles equipped with a 3.5L hybrid electric powertrain."
+   }
+  ],
+  "26V239000": [
+   {
+    "engine": "ecoboost-1-5-i3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2025 Maverick and 2026 Bronco Sport vehicles equipped with a 1.5L or 2.0L MPC engine and an engine block heater."
+   },
+   {
+    "engine": "ecoboost-2-0",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2025 Maverick and 2026 Bronco Sport vehicles equipped with a 1.5L or 2.0L MPC engine and an engine block heater."
+   }
+  ],
+  "26V371000": [
+   {
+    "engine": "ecoboost-2-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2024 Explorer vehicles equipped with a 2.3L engine and 10R60 automatic transmission."
+   }
+  ],
+  "26V532000": [
+   {
+    "engine": "ecoboost-2-3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2026 Explorer vehicles equipped with a 2.3L engine."
+   }
+  ],
+  "26V782000": [
+   {
+    "engine": "ecoboost-1-5-i3",
+    "quote": "Ford Motor Company (Ford) is recalling certain 2020–2022 Escape and 2021-2024 Bronco Sport vehicles equipped with 1.5L engines."
+   }
+  ]
+ }
+}

@@ -1,0 +1,680 @@
+{
+ "ecoboost-1-0": {
+  "name": "1.0L EcoBoost I3",
+  "spellings": [
+   "1.0 EcoBoost",
+   "1.0L GTDI",
+   "1.0-liter EcoBoost",
+   "Fox"
+  ],
+  "facts": {
+   "litres": "1.0",
+   "cylinders": 3,
+   "layout": "inline",
+   "fuel": "gasoline",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "1.0"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-ecoboost-engine.json",
+   "quote": "The 1.0 L EcoBoost engine was introduced to the American market with the 2014 Ford Fiesta"
+  }
+ },
+ "ecoboost-1-5-i3": {
+  "name": "1.5L EcoBoost I3",
+  "spellings": [
+   "1.5L Dragon",
+   "Dragon",
+   "1.5 EcoBoost three-cylinder"
+  ],
+  "facts": {
+   "litres": "1.5",
+   "cylinders": 3,
+   "layout": "inline",
+   "fuel": "gasoline",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "1.5",
+    "cylinders": 3
+   },
+   {
+    "litres": "1.5",
+    "engine_model": [
+     "dragon"
+    ]
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-ecoboost-engine.json",
+   "quote": "1.5 L Dragon"
+  }
+ },
+ "ecoboost-1-5-i4": {
+  "name": "1.5L EcoBoost I4",
+  "spellings": [
+   "1.5L GTDI Sigma",
+   "1.5 EcoBoost four-cylinder"
+  ],
+  "facts": {
+   "litres": "1.5",
+   "cylinders": 4,
+   "layout": "inline",
+   "fuel": "gasoline",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "1.5",
+    "cylinders": 4
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-ecoboost-engine.json",
+   "quote": "A 1.5 L version of the EcoBoost engine family was first unveiled in the 2014 Ford Fusion"
+  }
+ },
+ "ecoboost-1-6": {
+  "name": "1.6L EcoBoost I4",
+  "spellings": [
+   "1.6 EcoBoost",
+   "1.6L GTDI",
+   "1.6-liter EcoBoost"
+  ],
+  "facts": {
+   "litres": "1.6",
+   "cylinders": 4,
+   "layout": "inline",
+   "fuel": "gasoline",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "1.6",
+    "turbo": true
+   },
+   {
+    "litres": "1.6",
+    "engine_model": [
+     "gtdi"
+    ]
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-ecoboost-engine.json",
+   "quote": "the 1.6 L which replaces larger-displacement, naturally aspirated I4 engines in Ford vehicles"
+  }
+ },
+ "ti-vct-1-6": {
+  "name": "1.6L Ti-VCT I4",
+  "spellings": [
+   "1.6L Ti-VCT"
+  ],
+  "facts": {
+   "litres": "1.6",
+   "cylinders": 4,
+   "layout": "inline",
+   "fuel": "gasoline"
+  },
+  "match": [
+   {
+    "litres": "1.6",
+    "engine_model": [
+     "ti-vct"
+    ]
+   }
+  ]
+ },
+ "ecoboost-2-0": {
+  "name": "2.0L EcoBoost I4",
+  "spellings": [
+   "2.0 EcoBoost",
+   "2.0L GTDI",
+   "2.0-liter EcoBoost"
+  ],
+  "facts": {
+   "litres": "2.0",
+   "cylinders": 4,
+   "layout": "inline",
+   "fuel": "gasoline",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "2.0",
+    "turbo": true
+   },
+   {
+    "litres": "2.0",
+    "engine_model": [
+     "gtdi",
+     "ecoboost"
+    ]
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-ecoboost-engine.json",
+   "quote": "a 2.0 L which replaces small-displacement, naturally aspirated V6 engines"
+  }
+ },
+ "hybrid-2-0": {
+  "name": "2.0L hybrid I4",
+  "spellings": [
+   "2.0L hybrid"
+  ],
+  "facts": {
+   "litres": "2.0",
+   "cylinders": 4,
+   "layout": "inline",
+   "fuel": "gasoline hybrid"
+  },
+  "match": [
+   {
+    "litres": "2.0",
+    "hybrid": true
+   }
+  ]
+ },
+ "gdi-2-0": {
+  "name": "2.0L GDI I4",
+  "spellings": [
+   "2.0L GDI"
+  ],
+  "facts": {
+   "litres": "2.0",
+   "cylinders": 4,
+   "layout": "inline",
+   "fuel": "gasoline"
+  },
+  "match": [
+   {
+    "litres": "2.0",
+    "engine_model": [
+     "gdi"
+    ]
+   }
+  ]
+ },
+ "ecoboost-2-3": {
+  "name": "2.3L EcoBoost I4",
+  "spellings": [
+   "2.3 EcoBoost",
+   "2.3L GTDI",
+   "2.3-liter EcoBoost"
+  ],
+  "facts": {
+   "litres": "2.3",
+   "cylinders": 4,
+   "layout": "inline",
+   "fuel": "gasoline",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "2.3"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-ecoboost-engine.json",
+   "quote": "The 2.3L version of the EcoBoost engine, a derivative of the Mazda L3, debuted in the 2015 Ford Mustang and also the Lincoln MKC crossover"
+  }
+ },
+ "hybrid-2-5": {
+  "name": "2.5L hybrid I4",
+  "spellings": [
+   "2.5L hybrid",
+   "2.5L FHEV",
+   "2.5L PHEV"
+  ],
+  "facts": {
+   "litres": "2.5",
+   "cylinders": 4,
+   "layout": "inline",
+   "fuel": "gasoline hybrid"
+  },
+  "match": [
+   {
+    "litres": "2.5",
+    "hybrid": true
+   }
+  ]
+ },
+ "i4-2-5": {
+  "name": "2.5L I4",
+  "spellings": [
+   "2.5L four-cylinder"
+  ],
+  "facts": {
+   "litres": "2.5",
+   "cylinders": 4,
+   "layout": "inline",
+   "fuel": "gasoline"
+  },
+  "match": [
+   {
+    "litres": "2.5"
+   }
+  ]
+ },
+ "ecoboost-2-7": {
+  "name": "2.7L EcoBoost V6",
+  "spellings": [
+   "2.7 EcoBoost",
+   "2.7L GTDI",
+   "2.7-liter EcoBoost",
+   "Nano"
+  ],
+  "facts": {
+   "litres": "2.7",
+   "cylinders": 6,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "2.7"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-ecoboost-engine.json",
+   "quote": "Introduced with the 2015 Ford F-150 is a twin-turbo 2.7 L V6 EcoBoost engine."
+  }
+ },
+ "powerstroke-3-0": {
+  "name": "3.0L Power Stroke V6 diesel",
+  "spellings": [
+   "3.0L Power Stroke",
+   "3.0L diesel"
+  ],
+  "facts": {
+   "litres": "3.0",
+   "cylinders": 6,
+   "layout": "V",
+   "fuel": "diesel",
+   "family": "Power Stroke"
+  },
+  "match": [
+   {
+    "litres": "3.0",
+    "fuel": "diesel"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-power-stroke-engine.json",
+   "quote": "The 3.0 L Power Stroke was assembled in Dagenham, England."
+  }
+ },
+ "ecoboost-3-0": {
+  "name": "3.0L EcoBoost V6",
+  "spellings": [
+   "3.0 EcoBoost",
+   "3.0L GTDI",
+   "3.0-liter EcoBoost"
+  ],
+  "facts": {
+   "litres": "3.0",
+   "cylinders": 6,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "3.0"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-ecoboost-engine.json",
+   "quote": "A 3.0L V6 twin-turbocharged gasoline direct-injection engine, derived from the 2.7 L EcoBoost"
+  }
+ },
+ "powerstroke-3-2": {
+  "name": "3.2L Power Stroke I5 diesel",
+  "spellings": [
+   "3.2L Power Stroke",
+   "3.2L diesel"
+  ],
+  "facts": {
+   "litres": "3.2",
+   "cylinders": 5,
+   "layout": "inline",
+   "fuel": "diesel",
+   "family": "Power Stroke"
+  },
+  "match": [
+   {
+    "litres": "3.2",
+    "fuel": "diesel"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-power-stroke-engine.json",
+   "quote": "The power figures for the 3.2L Power Stroke are"
+  }
+ },
+ "ti-vct-3-3": {
+  "name": "3.3L Ti-VCT V6",
+  "spellings": [
+   "3.3L Ti-VCT",
+   "3.3L V6"
+  ],
+  "facts": {
+   "litres": "3.3",
+   "cylinders": 6,
+   "layout": "V",
+   "fuel": "gasoline"
+  },
+  "match": [
+   {
+    "litres": "3.3"
+   }
+  ]
+ },
+ "powerboost-3-5": {
+  "name": "3.5L PowerBoost hybrid V6",
+  "spellings": [
+   "PowerBoost",
+   "3.5L PowerBoost",
+   "3.5L hybrid"
+  ],
+  "facts": {
+   "litres": "3.5",
+   "cylinders": 6,
+   "layout": "V",
+   "fuel": "gasoline hybrid",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "3.5",
+    "hybrid": true
+   }
+  ],
+  "named_by": {
+   "file": "sec/8-k/2021-04-01-000003799621000020-exhibit99q12021salespres.htm",
+   "quote": "Driven largely by the fully electric Mustang Mach-E and F-150 PowerBoost Hybrid"
+  }
+ },
+ "ecoboost-3-5": {
+  "name": "3.5L EcoBoost V6",
+  "spellings": [
+   "3.5 EcoBoost",
+   "3.5L GTDI",
+   "3.5-liter EcoBoost"
+  ],
+  "facts": {
+   "litres": "3.5",
+   "cylinders": 6,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "EcoBoost"
+  },
+  "match": [
+   {
+    "litres": "3.5",
+    "turbo": true
+   },
+   {
+    "litres": "3.5",
+    "engine_model": [
+     "gtdi",
+     "ecoboost"
+    ]
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-ecoboost-engine.json",
+   "quote": "EcoBoost 3.5"
+  }
+ },
+ "cyclone-3-5": {
+  "name": "3.5L Cyclone V6",
+  "spellings": [
+   "3.5L Ti-VCT",
+   "3.5 Cyclone",
+   "3.5L V6 Cyclone"
+  ],
+  "facts": {
+   "litres": "3.5",
+   "cylinders": 6,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "Cyclone"
+  },
+  "match": [
+   {
+    "litres": "3.5",
+    "engine_model": [
+     "ti-vct",
+     "cyclone"
+    ]
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-cyclone-engine.json",
+   "quote": "The first version of the Cyclone engine, a 3.5 L V6"
+  }
+ },
+ "cyclone-3-7": {
+  "name": "3.7L Cyclone V6",
+  "spellings": [
+   "3.7L Ti-VCT",
+   "3.7 Cyclone"
+  ],
+  "facts": {
+   "litres": "3.7",
+   "cylinders": 6,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "Cyclone"
+  },
+  "match": [
+   {
+    "litres": "3.7"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-cyclone-engine.json",
+   "quote": "The Duratec 37 is a version of the Cyclone V6 intended to power heavier or premium vehicles."
+  }
+ },
+ "coyote-5-0": {
+  "name": "5.0L Coyote V8",
+  "spellings": [
+   "5.0 Coyote",
+   "Coyote",
+   "5.0L V8",
+   "5.0-liter V8"
+  ],
+  "facts": {
+   "litres": "5.0",
+   "cylinders": 8,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "Modular"
+  },
+  "match": [
+   {
+    "litres": "5.0"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-coyote-engine.json",
+   "quote": "The F-150 5.0 L receives a lower compression ratio"
+  }
+ },
+ "v8-5-2": {
+  "name": "5.2L V8",
+  "spellings": [
+   "5.2L Voodoo",
+   "Voodoo"
+  ],
+  "facts": {
+   "litres": "5.2",
+   "cylinders": 8,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "Modular"
+  },
+  "match": [
+   {
+    "litres": "5.2"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-modular-engine.json",
+   "quote": "The \"Voodoo\" is a development of the Coyote engine."
+  }
+ },
+ "triton-5-4": {
+  "name": "5.4L Modular V8",
+  "spellings": [
+   "5.4L Modular",
+   "5.4L V8"
+  ],
+  "facts": {
+   "litres": "5.4",
+   "cylinders": 8,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "Modular"
+  },
+  "match": [
+   {
+    "litres": "5.4"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-modular-engine.json",
+   "quote": "the 4.6 L and 5.4 L Modular V8 units"
+  }
+ },
+ "boss-6-2": {
+  "name": "6.2L Boss V8",
+  "spellings": [
+   "6.2L Boss",
+   "6.2L V8",
+   "6.2L gas V8"
+  ],
+  "facts": {
+   "litres": "6.2",
+   "cylinders": 8,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "Boss"
+  },
+  "match": [
+   {
+    "litres": "6.2"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-godzilla-engine.json",
+   "quote": "The engines are intended to replace the 6.8L Triton V10 and the 6.2L Boss V8 in many uses."
+  }
+ },
+ "powerstroke-6-7": {
+  "name": "6.7L Power Stroke V8 diesel",
+  "spellings": [
+   "6.7L Power Stroke",
+   "6.7L diesel",
+   "6.7-liter Power Stroke"
+  ],
+  "facts": {
+   "litres": "6.7",
+   "cylinders": 8,
+   "layout": "V",
+   "fuel": "diesel",
+   "family": "Power Stroke"
+  },
+  "match": [
+   {
+    "litres": "6.7",
+    "fuel": "diesel"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-power-stroke-engine.json",
+   "quote": "The 6.7L Power Stroke debuted in the 2011 Ford Super Duty (F-250 through F-550) trucks"
+  }
+ },
+ "triton-6-8": {
+  "name": "6.8L Triton V10",
+  "spellings": [
+   "6.8L V10",
+   "6.8L Triton"
+  ],
+  "facts": {
+   "litres": "6.8",
+   "cylinders": 10,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "Modular"
+  },
+  "match": [
+   {
+    "litres": "6.8",
+    "cylinders": 10
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-godzilla-engine.json",
+   "quote": "The engines are intended to replace the 6.8L Triton V10 and the 6.2L Boss V8 in many uses."
+  }
+ },
+ "v8-6-8": {
+  "name": "6.8L Godzilla V8",
+  "spellings": [
+   "6.8L gas V8",
+   "6.8L Godzilla"
+  ],
+  "facts": {
+   "litres": "6.8",
+   "cylinders": 8,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "Godzilla"
+  },
+  "match": [
+   {
+    "litres": "6.8",
+    "cylinders": 8
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-godzilla-engine.json",
+   "quote": "A smaller-displacement 6.8L variant was introduced in 2023"
+  }
+ },
+ "godzilla-7-3": {
+  "name": "7.3L Godzilla V8",
+  "spellings": [
+   "7.3L V8",
+   "7.3 Godzilla",
+   "Godzilla",
+   "7.3-liter V8"
+  ],
+  "facts": {
+   "litres": "7.3",
+   "cylinders": 8,
+   "layout": "V",
+   "fuel": "gasoline",
+   "family": "Godzilla"
+  },
+  "match": [
+   {
+    "litres": "7.3"
+   }
+  ],
+  "named_by": {
+   "file": "wikipedia/other/ford-godzilla-engine.json",
+   "quote": "The engine, first introduced with a displacement of 7.3L was first used with Ford Super Duty trucks starting with the 2020 model year"
+  }
+ }
+}

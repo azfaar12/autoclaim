@@ -1,0 +1,373 @@
+{
+ "f-series": {
+  "name": "F-Series",
+  "brand": "ford",
+  "sales_family": "ford:model:f-series",
+  "spellings": [
+   "F Series"
+  ],
+  "wikipedia": "models/ford-f-series"
+ },
+ "f-150": {
+  "name": "F-150",
+  "brand": "ford",
+  "variant_of": "f-series",
+  "spellings": [
+   "F-150 HYBRID",
+   "F150"
+  ]
+ },
+ "f-150-lightning": {
+  "name": "F-150 Lightning",
+  "brand": "ford",
+  "variant_of": "f-series",
+  "spellings": [
+   "F-150 LIGHTNING BEV",
+   "Lightning"
+  ],
+  "decoded_as": "f-150"
+ },
+ "f-250": {
+  "name": "F-250",
+  "brand": "ford",
+  "variant_of": "f-series",
+  "spellings": [
+   "F-250 SD",
+   "F250",
+   "F-250 Super Duty",
+   "redundant F-250"
+  ]
+ },
+ "f-350": {
+  "name": "F-350",
+  "brand": "ford",
+  "variant_of": "f-series",
+  "spellings": [
+   "F-350 SD",
+   "F350",
+   "F-350 Super Duty",
+   "redundant F-350"
+  ]
+ },
+ "f-450": {
+  "name": "F-450",
+  "brand": "ford",
+  "variant_of": "f-series",
+  "spellings": [
+   "F-450 SD",
+   "F450",
+   "F-450 Super Duty"
+  ]
+ },
+ "f-550": {
+  "name": "F-550",
+  "brand": "ford",
+  "variant_of": "f-series",
+  "spellings": [
+   "F-550 SD",
+   "F550",
+   "F-550 Super Duty"
+  ]
+ },
+ "f-600": {
+  "name": "F-600",
+  "brand": "ford",
+  "variant_of": "f-series",
+  "spellings": [
+   "F-600 SD",
+   "F600",
+   "F-600 Super Duty"
+  ]
+ },
+ "f-650": {
+  "name": "F-650",
+  "brand": "ford",
+  "spellings": [
+   "F-650 SD"
+  ]
+ },
+ "f-750": {
+  "name": "F-750",
+  "brand": "ford",
+  "spellings": [
+   "F-750 SD"
+  ]
+ },
+ "f-53": {
+  "name": "F-53 motorhome chassis",
+  "brand": "ford",
+  "spellings": [
+   "F-53",
+   "F53",
+   "Motorhome Chassis"
+  ]
+ },
+ "f-59": {
+  "name": "F-59 commercial chassis",
+  "brand": "ford",
+  "spellings": [
+   "F-59",
+   "F59",
+   "Commercial Chassis"
+  ]
+ },
+ "bronco": {
+  "name": "Bronco",
+  "brand": "ford",
+  "sales_family": "ford:model:bronco",
+  "spellings": []
+ },
+ "bronco-sport": {
+  "name": "Bronco Sport",
+  "brand": "ford",
+  "sales_family": "ford:model:bronco-sport",
+  "spellings": []
+ },
+ "escape": {
+  "name": "Escape",
+  "brand": "ford",
+  "sales_family": "ford:model:escape",
+  "spellings": [
+   "ESCAPE HYBRID",
+   "ESCAPE PHEV",
+   "ESCAPE PLUG-IN HYBRID",
+   "ESCAPE HEV"
+  ]
+ },
+ "edge": {
+  "name": "Edge",
+  "brand": "ford",
+  "sales_family": "ford:model:edge",
+  "spellings": [
+   "EDGE HYBRID"
+  ]
+ },
+ "explorer": {
+  "name": "Explorer",
+  "brand": "ford",
+  "sales_family": "ford:model:explorer",
+  "spellings": [
+   "EXPLORER HYBRID",
+   "EXPLORER PHEV",
+   "EXPLORER POLICE INTERCEPT",
+   "EXPLORER INTERCEPT HYBRID",
+   "EXPLORER POLICE INTERCEPTOR",
+   "POLICE INTERCEPTOR UTILITY",
+   "EXPLORER INTERCEPTER PHEV"
+  ]
+ },
+ "expedition": {
+  "name": "Expedition",
+  "brand": "ford",
+  "sales_family": "ford:model:expedition",
+  "spellings": [
+   "EXPEDITION MAX",
+   "EXPEDITION EL"
+  ]
+ },
+ "ranger": {
+  "name": "Ranger",
+  "brand": "ford",
+  "sales_family": "ford:model:ranger",
+  "spellings": []
+ },
+ "maverick": {
+  "name": "Maverick",
+  "brand": "ford",
+  "sales_family": "ford:model:maverick",
+  "spellings": [
+   "MAVERICK HYBRID"
+  ]
+ },
+ "e-series": {
+  "name": "E-Series",
+  "brand": "ford",
+  "sales_family": "ford:model:e-series",
+  "spellings": [
+   "E-150",
+   "E-250",
+   "E-350",
+   "E-450",
+   "ECONOLINE",
+   "E-SERIES",
+   "E-350 SD",
+   "E-450 SD"
+  ]
+ },
+ "transit": {
+  "name": "Transit",
+  "brand": "ford",
+  "sales_family": "ford:model:transit",
+  "spellings": [
+   "TRANSIT T-150",
+   "TRANSIT T-250",
+   "TRANSIT T-350"
+  ],
+  "wikipedia": "models/ford-transit"
+ },
+ "e-transit": {
+  "name": "E-Transit",
+  "brand": "ford",
+  "variant_of": "transit",
+  "spellings": [
+   "E-TRANSIT CHASSIS",
+   "TRANSIT BEV"
+  ]
+ },
+ "transit-connect": {
+  "name": "Transit Connect",
+  "brand": "ford",
+  "sales_family": "ford:model:transit-connect",
+  "spellings": []
+ },
+ "mustang": {
+  "name": "Mustang",
+  "brand": "ford",
+  "sales_family": "ford:model:mustang",
+  "spellings": [
+   "MUSTANG GTD"
+  ]
+ },
+ "mustang-mach-e": {
+  "name": "Mustang Mach-E",
+  "brand": "ford",
+  "sales_family": "ford:model:mustang-mach-e",
+  "spellings": [
+   "MUSTANG MACH E",
+   "MACH-E",
+   "Mach E"
+  ]
+ },
+ "ecosport": {
+  "name": "EcoSport",
+  "brand": "ford",
+  "sales_family": "ford:model:ecosport",
+  "spellings": []
+ },
+ "fusion": {
+  "name": "Fusion",
+  "brand": "ford",
+  "sales_family": "ford:model:fusion",
+  "spellings": [
+   "FUSION HYBRID",
+   "FUSION ENERGI",
+   "FUSION PHEV"
+  ]
+ },
+ "fiesta": {
+  "name": "Fiesta",
+  "brand": "ford",
+  "sales_family": "ford:model:fiesta",
+  "spellings": []
+ },
+ "flex": {
+  "name": "Flex",
+  "brand": "ford",
+  "sales_family": "ford:model:flex",
+  "spellings": []
+ },
+ "gt": {
+  "name": "GT",
+  "brand": "ford",
+  "sales_family": "ford:model:gt",
+  "spellings": [
+   "Ford GT"
+  ]
+ },
+ "focus": {
+  "name": "Focus",
+  "brand": "ford",
+  "spellings": [
+   "FOCUS ELECTRIC"
+  ]
+ },
+ "c-max": {
+  "name": "C-Max",
+  "brand": "ford",
+  "spellings": [
+   "C-MAX HYBRID",
+   "C-MAX ENERGI",
+   "redundant C-MAX HYBRID"
+  ]
+ },
+ "taurus": {
+  "name": "Taurus",
+  "brand": "ford",
+  "spellings": [
+   "TAURUS POLICE INTERCEPTOR"
+  ]
+ },
+ "navigator": {
+  "name": "Navigator",
+  "brand": "lincoln",
+  "sales_family": "ford:model:navigator",
+  "spellings": [
+   "NAVIGATOR L"
+  ]
+ },
+ "aviator": {
+  "name": "Aviator",
+  "brand": "lincoln",
+  "sales_family": "ford:model:aviator",
+  "spellings": [
+   "AVIATOR PHEV"
+  ]
+ },
+ "corsair": {
+  "name": "Corsair",
+  "brand": "lincoln",
+  "sales_family": "ford:model:corsair",
+  "spellings": [
+   "CORSAIR PHEV",
+   "CORSAIR HYBRID"
+  ]
+ },
+ "nautilus": {
+  "name": "Nautilus",
+  "brand": "lincoln",
+  "sales_family": "ford:model:nautilus",
+  "spellings": [
+   "NAUTILUS HYBRID"
+  ]
+ },
+ "continental": {
+  "name": "Continental",
+  "brand": "lincoln",
+  "sales_family": "ford:model:continental",
+  "spellings": []
+ },
+ "mkz": {
+  "name": "MKZ",
+  "brand": "lincoln",
+  "sales_family": "ford:model:mkz",
+  "spellings": [
+   "MKZ HYBRID"
+  ]
+ },
+ "mkt": {
+  "name": "MKT",
+  "brand": "lincoln",
+  "sales_family": "ford:model:mkt",
+  "spellings": []
+ },
+ "mkx": {
+  "name": "MKX",
+  "brand": "lincoln",
+  "spellings": []
+ },
+ "mkc": {
+  "name": "MKC",
+  "brand": "lincoln",
+  "spellings": []
+ },
+ "zephyr": {
+  "name": "Zephyr",
+  "brand": "lincoln",
+  "spellings": []
+ },
+ "mks": {
+  "name": "MKS",
+  "brand": "lincoln",
+  "spellings": []
+ }
+}

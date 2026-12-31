@@ -1,0 +1,828 @@
+{
+ "abc-technologies": {
+  "name": "ABC Technologies",
+  "spellings": [
+   "ABC Technologies (Bellevue Plant 1)",
+   "ABC Technologies - Windsor Mold Group"
+  ]
+ },
+ "agc-automotive": {
+  "name": "AGC Automotive",
+  "spellings": [
+   "AGC Automotive Europe"
+  ]
+ },
+ "aludyne": {
+  "name": "Aludyne",
+  "spellings": [
+   "Alludyne"
+  ]
+ },
+ "american-axle": {
+  "name": "American Axle (Dauch)",
+  "spellings": [
+   "American Axle Manufacturing",
+   "Dauch Corp",
+   "American Axle",
+   "AAM",
+   "Dauch"
+  ]
+ },
+ "ancor-information-management": {
+  "name": "Ancor Information Management",
+  "spellings": []
+ },
+ "aptiv": {
+  "name": "Aptiv",
+  "spellings": [
+   "APTIV CONTRACT SYSTEMS TIJUANA SA D",
+   "APTIV SERVICES UL LLC",
+   "Aptiv Services US LLC"
+  ]
+ },
+ "astotec": {
+  "name": "Astotec",
+  "spellings": []
+ },
+ "atc-drivetrain": {
+  "name": "ATC Drivetrain",
+  "spellings": [
+   "ATC Drivetrain Inc."
+  ]
+ },
+ "aumovio": {
+  "name": "Aumovio",
+  "spellings": []
+ },
+ "autokiniton-global-group": {
+  "name": "Autokiniton Global Group",
+  "spellings": []
+ },
+ "autoliv": {
+  "name": "Autoliv",
+  "spellings": [
+   "Autoliv KFT"
+  ]
+ },
+ "autotek": {
+  "name": "Autotek",
+  "spellings": []
+ },
+ "axalta-coating-systems": {
+  "name": "Axalta Coating Systems",
+  "spellings": [
+   "Axalta Coating Systems, LLC",
+   "Axalta"
+  ]
+ },
+ "basf": {
+  "name": "BASF",
+  "spellings": [
+   "BASF Corportation"
+  ]
+ },
+ "bcs-automotive-interface-solutions": {
+  "name": "BCS Automotive Interface Solutions",
+  "spellings": [
+   "BCS"
+  ]
+ },
+ "borgwarner": {
+  "name": "BorgWarner",
+  "spellings": [
+   "Borg Warner"
+  ]
+ },
+ "bos-automotive-products": {
+  "name": "BOS Automotive Products",
+  "spellings": [
+   "BOS AUTOMOTIVE PRODUCTS HUNGARY LP"
+  ]
+ },
+ "bosch": {
+  "name": "Bosch",
+  "spellings": [
+   "Bosch Charleston",
+   "Bosch Mexico Sistemas Automotrices",
+   "Robert Bosch LLC",
+   "Robert Bosch, Toluca Plant"
+  ]
+ },
+ "bowling-green-metalforming": {
+  "name": "Bowling Green Metalforming",
+  "spellings": [
+   "BOWLING GREEN METALFORMING LLC"
+  ]
+ },
+ "brugola-industriale-usa": {
+  "name": "Brugola Industriale USA",
+  "spellings": [
+   "Brugola Industriale USA INC"
+  ]
+ },
+ "bruss-north-america": {
+  "name": "Bruss North America",
+  "spellings": [
+   "Bruss North America Inc."
+  ]
+ },
+ "cable-manufacturing-and-assembly": {
+  "name": "Cable Manufacturing & Assembly",
+  "spellings": [
+   "Cable Manufacturing & Assembly Co"
+  ]
+ },
+ "camel-battery": {
+  "name": "Camel Battery",
+  "spellings": []
+ },
+ "catl": {
+  "name": "CATL",
+  "spellings": []
+ },
+ "changan-ford": {
+  "name": "Changan Ford",
+  "spellings": []
+ },
+ "citic-dicastal": {
+  "name": "Citic Dicastal",
+  "spellings": [
+   "Citic Dicastal Co., Ltd.",
+   "Dicastal"
+  ]
+ },
+ "colfor-manufacturing": {
+  "name": "Colfor Manufacturing",
+  "spellings": [
+   "Colfor Manufacturing Inc"
+  ]
+ },
+ "continental-automotive": {
+  "name": "Continental Automotive",
+  "spellings": [
+   "Continental Automotive Austria GmbH",
+   "Continental Automotive GMBH",
+   "Continental Automotive Guadalajara, Mexi",
+   "Continental Automotive Mexicana",
+   "Continental Automotive Mexicana, S.A. de"
+  ]
+ },
+ "continental-tire": {
+  "name": "Continental Tire",
+  "spellings": [
+   "Continental Tire the Americas, LLC"
+  ]
+ },
+ "cooper-standard": {
+  "name": "Cooper-Standard",
+  "spellings": [
+   "COOPER-STANDARD AUTOMOTIVE",
+   "Cooper Standard Automotive Inc."
+  ]
+ },
+ "cyprium": {
+  "name": "Cyprium",
+  "spellings": []
+ },
+ "dakkota-integrated-systems": {
+  "name": "Dakkota Integrated Systems",
+  "spellings": []
+ },
+ "dana": {
+  "name": "Dana",
+  "spellings": [
+   "Dana Corporation",
+   "Dana Global Products INC",
+   "Dana Incorporated",
+   "Dana International"
+  ]
+ },
+ "dayco-europe-srl": {
+  "name": "Dayco Europe SRL",
+  "spellings": []
+ },
+ "denso": {
+  "name": "Denso",
+  "spellings": [
+   "DENSO International America, Inc."
+  ]
+ },
+ "detroit-chassis": {
+  "name": "Detroit Chassis",
+  "spellings": []
+ },
+ "detroit-thermal-systems": {
+  "name": "Detroit Thermal Systems",
+  "spellings": [
+   "DTS"
+  ]
+ },
+ "die-max-tool-and-die": {
+  "name": "Die-Max Tool & Die",
+  "spellings": []
+ },
+ "dong-yang-piston": {
+  "name": "Dong Yang Piston",
+  "spellings": []
+ },
+ "dumarey-flowmotion-technologies": {
+  "name": "Dumarey Flowmotion Technologies",
+  "spellings": [
+   "Dumarey Flowmotion Technologies S.R.L."
+  ]
+ },
+ "eaton": {
+  "name": "Eaton",
+  "spellings": [
+   "Eaton Corporation"
+  ]
+ },
+ "ecco-holdings": {
+  "name": "ECCO Holdings",
+  "spellings": [
+   "ECCO Holdings Corp"
+  ]
+ },
+ "efi-automotive-accessories-systems": {
+  "name": "EFI Automotive Accessories Systems",
+  "spellings": []
+ },
+ "epc-engineered-plastic-components": {
+  "name": "EPC, Engineered Plastic Components",
+  "spellings": []
+ },
+ "flex-n-gate": {
+  "name": "Flex-N-Gate",
+  "spellings": [
+   "Flex N Gate Inc",
+   "Ventra Evart (Flex-n-Gate)",
+   "Ventra Sandusky LLC"
+  ]
+ },
+ "fluid-routing-solutions": {
+  "name": "Fluid Routing Solutions",
+  "spellings": [
+   "Elastomers Tecnicos / FRS - Fluid Routin"
+  ]
+ },
+ "ford-motor-company": {
+  "name": "Ford Motor Company",
+  "spellings": [
+   "Ford",
+   "Ford Motor Company, Chihuahua Engine Pla",
+   "Sterling Axle Plant"
+  ]
+ },
+ "forvia": {
+  "name": "Forvia (Faurecia)",
+  "spellings": [
+   "FAURECIA INTERIOR SYSTEMS SALINE, LLC",
+   "Faurecia Interior Systems (Forvia)",
+   "Forvia/Faurecia Interior Systems",
+   "Forvia",
+   "Faurecia"
+  ]
+ },
+ "fuyao-glass-america": {
+  "name": "Fuyao Glass America",
+  "spellings": [
+   "Fuyao Glass America, Inc.",
+   "Fuyao"
+  ]
+ },
+ "garrett-motion": {
+  "name": "Garrett Motion",
+  "spellings": [
+   "Garrett"
+  ]
+ },
+ "gentherm": {
+  "name": "Gentherm",
+  "spellings": []
+ },
+ "gfx": {
+  "name": "GFX (GND Effects)",
+  "spellings": [
+   "GND EFFECTS MX S. DE R.L. DE C.V."
+  ]
+ },
+ "guru-nanak-auto-enterprises": {
+  "name": "Guru Nanak Auto Enterprises",
+  "spellings": [
+   "Guru Nanak Auto Enterprises Ltd"
+  ]
+ },
+ "harman": {
+  "name": "Harman",
+  "spellings": [
+   "Harman International"
+  ]
+ },
+ "hc-queretaro": {
+  "name": "HC Queretaro",
+  "spellings": [
+   "HC QUERETARO SA DE CV"
+  ]
+ },
+ "hi-lex": {
+  "name": "Hi-Lex",
+  "spellings": [
+   "Hilex"
+  ]
+ },
+ "hiab-usa": {
+  "name": "Hiab USA",
+  "spellings": [
+   "Hiab USA Inc."
+  ]
+ },
+ "hitachi-astemo": {
+  "name": "Hitachi Astemo",
+  "spellings": [
+   "HITACHI ASTEMO AMERICAS, INC.",
+   "Hitachi Astemo Americas",
+   "Hitachi Automotive Systems",
+   "Hitachi",
+   "Astemo"
+  ]
+ },
+ "hl-mando": {
+  "name": "HL Mando",
+  "spellings": []
+ },
+ "horizon-global": {
+  "name": "Horizon Global",
+  "spellings": [
+   "Horizon Global, Inc."
+  ]
+ },
+ "hutchinson": {
+  "name": "Hutchinson",
+  "spellings": []
+ },
+ "inalfa-roof-systems": {
+  "name": "Inalfa Roof Systems",
+  "spellings": [
+   "Inalfa Roof Systems de Mexico S de RL",
+   "Inalfa"
+  ]
+ },
+ "international-automotive-components": {
+  "name": "International Automotive Components",
+  "spellings": []
+ },
+ "jac-products": {
+  "name": "JAC Products",
+  "spellings": []
+ },
+ "jdi-japan-display-industry": {
+  "name": "JDI - Japan Display Industry",
+  "spellings": []
+ },
+ "joyson-safety-systems": {
+  "name": "Joyson Safety Systems",
+  "spellings": [
+   "JOYSON SAFETY SYSTEMS ACQUISITION LLC",
+   "Joyson Safety Systems LLC.",
+   "Joyson"
+  ]
+ },
+ "keboda": {
+  "name": "Keboda",
+  "spellings": [
+   "Zhe Jiang Keboda Industry Corp"
+  ]
+ },
+ "kiekert": {
+  "name": "Kiekert",
+  "spellings": [
+   "Kiekert USA, Inc."
+  ]
+ },
+ "korens": {
+  "name": "Korens",
+  "spellings": []
+ },
+ "kostal": {
+  "name": "Kostal",
+  "spellings": [
+   "Kostal Management Co., Ltd",
+   "Kostal North America",
+   "Kostal of America"
+  ]
+ },
+ "ksr-international": {
+  "name": "KSR International",
+  "spellings": [
+   "KSR INTERNATIONAL S DE RL DE CV"
+  ]
+ },
+ "lear": {
+  "name": "Lear",
+  "spellings": [
+   "Lear Hammond"
+  ]
+ },
+ "lectronix": {
+  "name": "Lectronix",
+  "spellings": [
+   "Lectronix, Inc"
+  ]
+ },
+ "lg-energy-solution": {
+  "name": "LG Energy Solution",
+  "spellings": [
+   "LGES",
+   "LG",
+   "LG Energy"
+  ]
+ },
+ "lydall": {
+  "name": "Lydall",
+  "spellings": [
+   "Lydall Thermal/Acoustical, Inc."
+  ]
+ },
+ "magna": {
+  "name": "Magna",
+  "spellings": [
+   "Magna Closures Inc",
+   "Magna Electronics",
+   "Magna International",
+   "Magna Mississauga",
+   "Magna Seating Inc."
+  ]
+ },
+ "marelli": {
+  "name": "Marelli",
+  "spellings": [
+   "Marelli Automotive Lighting Corporation"
+  ]
+ },
+ "marquardt-gmbh": {
+  "name": "Marquardt GmbH",
+  "spellings": []
+ },
+ "martinrea": {
+  "name": "Martinrea",
+  "spellings": [
+   "Martinrea Automotive Structures",
+   "Martinrea Honsel"
+  ]
+ },
+ "metalsa": {
+  "name": "Metalsa",
+  "spellings": []
+ },
+ "methode-electronics": {
+  "name": "Methode Electronics",
+  "spellings": []
+ },
+ "michelin": {
+  "name": "Michelin",
+  "spellings": [
+   "Industrias Michelin SA de CV"
+  ]
+ },
+ "mid-west-forge": {
+  "name": "Mid-West Forge",
+  "spellings": [
+   "Mid-West Forge Corporation"
+  ]
+ },
+ "mobex-global": {
+  "name": "Mobex Global",
+  "spellings": []
+ },
+ "multimatic": {
+  "name": "Multimatic",
+  "spellings": []
+ },
+ "multitech": {
+  "name": "Multitech",
+  "spellings": []
+ },
+ "neapco": {
+  "name": "Neapco",
+  "spellings": [
+   "NEAPCO HOLDINGS LLC",
+   "Neapco Drivelines"
+  ]
+ },
+ "nemak": {
+  "name": "Nemak",
+  "spellings": [
+   "Nemak Monterrey"
+  ]
+ },
+ "nexteer-automotive": {
+  "name": "Nexteer Automotive",
+  "spellings": [
+   "NEXTEER AUTOMOTIVE CORPORATION",
+   "Nexteer Corporation Mexico",
+   "Nexteer"
+  ]
+ },
+ "north-american-lighting": {
+  "name": "North American Lighting",
+  "spellings": []
+ },
+ "orscheln-products": {
+  "name": "Orscheln Products",
+  "spellings": [
+   "Orscheln Products LLC"
+  ]
+ },
+ "pamt": {
+  "name": "PAMT",
+  "spellings": []
+ },
+ "panasonic-automotive-systems": {
+  "name": "Panasonic Automotive Systems",
+  "spellings": [
+   "PANASONIC AUTOMTOIVE SYSTEMS COMPANY",
+   "Panasonic Automotive Systems Company of",
+   "Panasonic"
+  ]
+ },
+ "phillips-and-temro-industries": {
+  "name": "Phillips and Temro Industries",
+  "spellings": []
+ },
+ "phinia": {
+  "name": "Phinia",
+  "spellings": [
+   "Phinia, Inc"
+  ]
+ },
+ "plastic-omnium": {
+  "name": "Plastic Omnium",
+  "spellings": [
+   "Plastic Omnium Auto Inergy (LLC)",
+   "Plastic Omnium Auto Inergy (USA) LLC",
+   "Plastic Omnium Clean Energy Systems"
+  ]
+ },
+ "porter-engineered-system": {
+  "name": "Porter Engineered System",
+  "spellings": [
+   "Porter Engineered System Inc."
+  ]
+ },
+ "preh": {
+  "name": "Preh",
+  "spellings": [
+   "PREH GmbH"
+  ]
+ },
+ "q-straint": {
+  "name": "Q'Straint",
+  "spellings": []
+ },
+ "safari-circuits": {
+  "name": "Safari Circuits",
+  "spellings": []
+ },
+ "saint-gobain": {
+  "name": "Saint-Gobain",
+  "spellings": [
+   "Saint-Gobain México S.A. de C.V."
+  ]
+ },
+ "samsung-sdi": {
+  "name": "Samsung SDI",
+  "spellings": [
+   "Samsung SDI Co., Ltd.",
+   "Samsung"
+  ]
+ },
+ "shannon-precision-fasteners": {
+  "name": "Shannon Precision Fasteners",
+  "spellings": []
+ },
+ "shenghuabo": {
+  "name": "Shenghuabo",
+  "spellings": [
+   "Shenghuabo Group Co.,Ltd. Shanghai"
+  ]
+ },
+ "sk-battery-america": {
+  "name": "SK Battery America",
+  "spellings": [
+   "SK Battery America (SKBA)",
+   "SK Battery"
+  ]
+ },
+ "sl-america": {
+  "name": "SL America",
+  "spellings": [
+   "SL America Corporation"
+  ]
+ },
+ "sogefi": {
+  "name": "Sogefi",
+  "spellings": [
+   "SOGEFI Air & Cooling Systems"
+  ]
+ },
+ "spectra-premium": {
+  "name": "Spectra Premium",
+  "spellings": [
+   "Spectra Premium Mobility Solutions Canad"
+  ]
+ },
+ "stoneridge": {
+  "name": "Stoneridge",
+  "spellings": []
+ },
+ "strattec": {
+  "name": "Strattec Security",
+  "spellings": [
+   "Strattec"
+  ]
+ },
+ "sumitomo-electric-wiring-systems": {
+  "name": "Sumitomo Electric Wiring Systems",
+  "spellings": [
+   "Sumitomo"
+  ]
+ },
+ "summit-plastics-guanajuato": {
+  "name": "Summit Plastics Guanajuato",
+  "spellings": []
+ },
+ "superior-industries": {
+  "name": "Superior Industries",
+  "spellings": [
+   "Superior"
+  ]
+ },
+ "suzhou-dongshan-display": {
+  "name": "Suzhou Dongshan Display",
+  "spellings": [
+   "SUZHOU DONGSHAN DISPLAY INC."
+  ]
+ },
+ "takata": {
+  "name": "Takata (TK Holdings)",
+  "spellings": [
+   "TK Holdings",
+   "Takata"
+  ]
+ },
+ "te-connectivity": {
+  "name": "TE Connectivity",
+  "spellings": [
+   "Tyco Electronics Mexico S De Rl De Cv"
+  ]
+ },
+ "thyssenkrupp-bilstein": {
+  "name": "Thyssenkrupp Bilstein",
+  "spellings": [
+   "Thyssenkrupp Bilstein of America",
+   "Thyssenkrupp",
+   "Bilstein"
+  ]
+ },
+ "trico": {
+  "name": "Trico",
+  "spellings": [
+   "TRICO COMPONENTES SA DE CV"
+  ]
+ },
+ "tweddle-group": {
+  "name": "Tweddle Group",
+  "spellings": []
+ },
+ "universal-logistics": {
+  "name": "Universal Logistics",
+  "spellings": []
+ },
+ "usui-international": {
+  "name": "Usui International",
+  "spellings": [
+   "Usui International Corp"
+  ]
+ },
+ "valeo": {
+  "name": "Valeo",
+  "spellings": [
+   "VALEO NORTH AMERICA INC",
+   "Valeo Lighting Systems",
+   "Valeo Lighting Systems North America",
+   "Valeo Switches and Detection Systems, In"
+  ]
+ },
+ "ventramex": {
+  "name": "Ventramex",
+  "spellings": [
+   "VENTRAMEX S.A DE C.V."
+  ]
+ },
+ "veoneer": {
+  "name": "Veoneer",
+  "spellings": [
+   "Veoneer US, Inc."
+  ]
+ },
+ "versigent": {
+  "name": "Versigent",
+  "spellings": []
+ },
+ "visteon": {
+  "name": "Visteon",
+  "spellings": [
+   "VISTEON CORPORATION"
+  ]
+ },
+ "vitesco-technologies": {
+  "name": "Vitesco Technologies",
+  "spellings": [
+   "Vitesco"
+  ]
+ },
+ "vitro": {
+  "name": "Vitro",
+  "spellings": [
+   "VITRO FLEX (CRISTALES INASTILLABLES DE M"
+  ]
+ },
+ "webasto-roof-systems": {
+  "name": "Webasto Roof Systems",
+  "spellings": [
+   "Webasto Roof Systems Inc",
+   "Webasto"
+  ]
+ },
+ "windsor-machine-and-stamping": {
+  "name": "Windsor Machine and Stamping",
+  "spellings": [
+   "Windsor Machine and Stamping LTD"
+  ]
+ },
+ "wrsi-de-mexico": {
+  "name": "WRSI de Mexico",
+  "spellings": [
+   "WRSI de Mexico DE RL DE CV"
+  ]
+ },
+ "xinpoint": {
+  "name": "Xinpoint",
+  "spellings": []
+ },
+ "yanfeng": {
+  "name": "Yanfeng",
+  "spellings": [
+   "Yanfeng US Automotive Interior Systems"
+  ]
+ },
+ "yazaki": {
+  "name": "Yazaki",
+  "spellings": [
+   "YAZAKI NORTH AMERICA INC (CUH6A)",
+   "Yazaki Inc",
+   "Yazaki North America",
+   "Yazaki North America Inc."
+  ]
+ },
+ "yokohama-industries-americas": {
+  "name": "Yokohama Industries Americas",
+  "spellings": [
+   "Yokohama Industries Americas Inc."
+  ]
+ },
+ "zf": {
+  "name": "ZF",
+  "spellings": [
+   "ZF Active Safety and Electronics US LLC",
+   "ZF Lifetec",
+   "ZF Lifetec Chihuahua, Occupant Restraint",
+   "ZF PASSIVE SAFETY US INC"
+  ]
+ },
+ "novelis": {
+  "name": "Novelis",
+  "spellings": [
+   "Novelis Inc."
+  ]
+ },
+ "united-auto-workers": {
+  "name": "United Auto Workers",
+  "spellings": [
+   "UAW",
+   "United Automobile Workers"
+  ]
+ },
+ "sk-on": {
+  "name": "SK On",
+  "spellings": [
+   "SK On Co., Ltd."
+  ]
+ },
+ "renesas-electronics": {
+  "name": "Renesas Electronics",
+  "spellings": [
+   "Renesas"
+  ]
+ }
+}

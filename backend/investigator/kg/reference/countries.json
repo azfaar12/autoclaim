@@ -1,0 +1,81 @@
+{
+ "austria": {
+  "name": "Austria",
+  "spellings": []
+ },
+ "canada": {
+  "name": "Canada",
+  "spellings": []
+ },
+ "china": {
+  "name": "China",
+  "spellings": [
+   "People's Republic of China"
+  ]
+ },
+ "czechia": {
+  "name": "Czechia",
+  "spellings": [
+   "Czech Republic"
+  ]
+ },
+ "germany": {
+  "name": "Germany",
+  "spellings": []
+ },
+ "hungary": {
+  "name": "Hungary",
+  "spellings": []
+ },
+ "india": {
+  "name": "India",
+  "spellings": []
+ },
+ "italy": {
+  "name": "Italy",
+  "spellings": []
+ },
+ "japan": {
+  "name": "Japan",
+  "spellings": []
+ },
+ "mexico": {
+  "name": "Mexico",
+  "spellings": []
+ },
+ "romania": {
+  "name": "Romania",
+  "spellings": []
+ },
+ "south-korea": {
+  "name": "South Korea",
+  "spellings": [
+   "Korea, Republic of",
+   "Korea",
+   "Republic of Korea"
+  ]
+ },
+ "united-kingdom": {
+  "name": "United Kingdom",
+  "spellings": [
+   "UK",
+   "Great Britain"
+  ]
+ },
+ "united-states": {
+  "name": "United States",
+  "spellings": [
+   "USA",
+   "U.S.",
+   "US",
+   "America"
+  ]
+ },
+ "north-korea-as-listed": {
+  "name": "North Korea",
+  "spellings": [
+   "Korea, Democratic People's Republic of"
+  ],
+  "skip": "recall reports pick North Korea from the country list for South Korean companies, so it is not taken as the supplier's country"
+ }
+}

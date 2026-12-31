@@ -1,0 +1,216 @@
+{
+ "air-bags": {
+  "name": "Air bags",
+  "spellings": [
+   "AIR BAGS",
+   "airbag",
+   "airbags",
+   "air bag"
+  ]
+ },
+ "back-over-prevention": {
+  "name": "Rear camera and back-over prevention",
+  "spellings": [
+   "BACK OVER PREVENTION",
+   "rear view camera",
+   "rearview camera",
+   "rear camera",
+   "backup camera"
+  ]
+ },
+ "brakes": {
+  "name": "Brakes",
+  "spellings": [
+   "SERVICE BRAKES",
+   "SERVICE BRAKES, HYDRAULIC",
+   "SERVICE BRAKES, AIR",
+   "SERVICE BRAKES, ELECTRIC",
+   "PARKING BRAKE",
+   "brake",
+   "braking"
+  ]
+ },
+ "electrical": {
+  "name": "Electrical system",
+  "spellings": [
+   "ELECTRICAL SYSTEM",
+   "electrical",
+   "electronics"
+  ]
+ },
+ "stability": {
+  "name": "Stability and traction control",
+  "spellings": [
+   "ELECTRONIC STABILITY CONTROL (ESC)",
+   "TRACTION CONTROL SYSTEM",
+   "ELECTRONIC STABILITY CONTROL"
+  ]
+ },
+ "engine": {
+  "name": "Engine",
+  "spellings": [
+   "ENGINE",
+   "ENGINE AND ENGINE COOLING",
+   "engines",
+   "engine cooling"
+  ]
+ },
+ "exterior-lighting": {
+  "name": "Exterior lighting",
+  "spellings": [
+   "EXTERIOR LIGHTING",
+   "headlights",
+   "headlamps",
+   "tail lights"
+  ]
+ },
+ "interior-lighting": {
+  "name": "Interior lighting",
+  "spellings": [
+   "INTERIOR LIGHTING"
+  ]
+ },
+ "driver-assistance": {
+  "name": "Driver assistance",
+  "spellings": [
+   "FORWARD COLLISION AVOIDANCE",
+   "LANE DEPARTURE",
+   "collision avoidance",
+   "lane keeping",
+   "lane departure warning"
+  ]
+ },
+ "fuel": {
+  "name": "Fuel system",
+  "spellings": [
+   "FUEL SYSTEM, GASOLINE",
+   "FUEL SYSTEM, DIESEL",
+   "FUEL SYSTEM, OTHER",
+   "FUEL/PROPULSION SYSTEM",
+   "fuel systems",
+   "fuel leak",
+   "fuel leaks"
+  ]
+ },
+ "hybrid": {
+  "name": "Hybrid propulsion",
+  "spellings": [
+   "HYBRID PROPULSION SYSTEM"
+  ]
+ },
+ "latches": {
+  "name": "Latches and locks",
+  "spellings": [
+   "LATCHES/LOCKS/LINKAGES",
+   "door latch",
+   "door latches"
+  ]
+ },
+ "power-train": {
+  "name": "Power train",
+  "spellings": [
+   "POWER TRAIN",
+   "powertrain",
+   "transmission",
+   "transmissions",
+   "drivetrain"
+  ]
+ },
+ "seat-belts": {
+  "name": "Seat belts",
+  "spellings": [
+   "SEAT BELTS",
+   "seat belt",
+   "seatbelt",
+   "seatbelts"
+  ]
+ },
+ "seats": {
+  "name": "Seats",
+  "spellings": [
+   "SEATS",
+   "seat"
+  ]
+ },
+ "steering": {
+  "name": "Steering",
+  "spellings": [
+   "STEERING"
+  ]
+ },
+ "structure": {
+  "name": "Body and structure",
+  "spellings": [
+   "STRUCTURE",
+   "body structure"
+  ]
+ },
+ "suspension": {
+  "name": "Suspension",
+  "spellings": [
+   "SUSPENSION"
+  ]
+ },
+ "tires": {
+  "name": "Tires",
+  "spellings": [
+   "TIRES",
+   "tyres",
+   "tire"
+  ]
+ },
+ "trailer": {
+  "name": "Trailer hitches",
+  "spellings": [
+   "TRAILER HITCHES"
+  ]
+ },
+ "speed-control": {
+  "name": "Speed control",
+  "spellings": [
+   "VEHICLE SPEED CONTROL",
+   "cruise control",
+   "accelerator"
+  ]
+ },
+ "visibility": {
+  "name": "Windows, wipers and visibility",
+  "spellings": [
+   "VISIBILITY",
+   "VISIBILITY/WIPER",
+   "windshield",
+   "wipers",
+   "wiper"
+  ]
+ },
+ "wheels": {
+  "name": "Wheels",
+  "spellings": [
+   "WHEELS",
+   "wheel"
+  ]
+ },
+ "equipment": {
+  "name": "Other equipment",
+  "spellings": [
+   "EQUIPMENT",
+   "EQUIPMENT ADAPTIVE/MOBILITY"
+  ]
+ },
+ "not-a-system": {
+  "name": "(left out)",
+  "spellings": [
+   "UNKNOWN OR OTHER",
+   "CHILD SEAT",
+   "FIRERELATED",
+   "COMMUNICATION",
+   "Chest Clip, Buckle, Harness",
+   "Carry Handle, Shell, Base",
+   "Other/I am not sure ",
+   "Tether, Lower Anchor (on car seat or vehicle)",
+   "Insert, Padding",
+   "Base, Shell"
+  ],
+  "skip": true
+ }
+}

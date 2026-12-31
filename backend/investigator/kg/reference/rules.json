@@ -1,0 +1,291 @@
+{
+ "2025-05930": {
+  "name": "Proclamation 10908",
+  "spellings": [
+   "Section 232 automobile tariffs",
+   "auto tariffs",
+   "automobile tariffs"
+  ],
+  "type": "proclamation",
+  "covers": "automobiles and automobile parts",
+  "links": [],
+  "file": "federal-register/text/2025-05930.txt"
+ },
+ "2025-07833": {
+  "name": "Proclamation 10925",
+  "spellings": [
+   "auto tariff offset",
+   "automobile tariff amendments"
+  ],
+  "type": "proclamation",
+  "covers": "automobiles and automobile parts",
+  "links": [
+   {
+    "relation": "amends",
+    "to": "2025-05930",
+    "quote": "it is necessary and appropriate to modify the system of monetary fees and related measures imposed to adjust imports of automobiles and certain automobile parts pursuant to Proclamation 10908"
+   }
+  ],
+  "file": "federal-register/text/2025-07833.txt"
+ },
+ "2025-07835": {
+  "name": "Executive Order 14289",
+  "spellings": [
+   "tariff stacking order",
+   "Addressing Certain Tariffs on Imported Articles"
+  ],
+  "type": "executive order",
+  "covers": "imports subject to more than one tariff",
+  "links": [
+   {
+    "relation": "amends",
+    "to": "2025-05930",
+    "quote": "This order shall apply only to the administration of tariffs imposed through the following actions and subsequent amendments to those tariffs: (a) Proclamation 10908 of March 26, 2025"
+   }
+  ],
+  "file": "federal-register/text/2025-07835.txt"
+ },
+ "2025-11473": {
+  "name": "Executive Order 14309",
+  "spellings": [
+   "United Kingdom Economic Prosperity Deal",
+   "UK trade deal"
+  ],
+  "type": "executive order",
+  "covers": "automobiles and automobile parts from the United Kingdom",
+  "links": [
+   {
+    "relation": "amends",
+    "to": "2025-05930",
+    "quote": "that would otherwise be subject to a 25 percent tariff under Proclamation 10908 shall instead be subject to a total tariff of 10 percent"
+   },
+   {
+    "relation": "applies_to",
+    "to": [
+     "United Kingdom"
+    ],
+    "quote": "provided that they are products of the United Kingdom"
+   }
+  ],
+  "file": "federal-register/text/2025-11473.txt"
+ },
+ "2025-12060": {
+  "name": "Commerce notice on United Kingdom automobile imports",
+  "spellings": [
+   "UK automobile quota"
+  ],
+  "type": "notice",
+  "covers": "automobiles and automobile parts from the United Kingdom",
+  "links": [
+   {
+    "relation": "carries_out",
+    "to": "2025-11473",
+    "quote": "On June 16, 2025, President Trump issued Executive Order 14309, which established an annual tariff-rate quota of 100,000 automobiles"
+   },
+   {
+    "relation": "applies_to",
+    "to": [
+     "United Kingdom"
+    ],
+    "quote": "the aggregate annual import volume under heading 9903.94.31 for such products of the United Kingdom shall be limited to 100,000 passenger vehicles per year"
+   }
+  ],
+  "file": "federal-register/text/2025-12060.txt"
+ },
+ "2025-17389": {
+  "name": "Executive Order 14345",
+  "spellings": [
+   "United States-Japan Agreement",
+   "Japan trade deal"
+  ],
+  "type": "executive order",
+  "covers": "imports from Japan, including automobiles and automobile parts",
+  "links": [
+   {
+    "relation": "amends",
+    "to": "2025-05930",
+    "quote": "in lieu of the additional section 232 ad valorem duties imposed on products of Japan in Proclamation 10908 of March 26, 2025"
+   },
+   {
+    "relation": "applies_to",
+    "to": [
+     "Japan"
+    ],
+    "quote": "the additional ad valorem rate of duty applicable to an automobile or automobile part that is a product of Japan and subject to duties under Proclamation 10908, as amended, shall be determined by the product's Column 1 Duty Rate"
+   }
+  ],
+  "file": "federal-register/text/2025-17389.txt"
+ },
+ "2025-17908": {
+  "name": "Commerce notice on the United States-Japan Agreement",
+  "spellings": [
+   "Japan agreement notice"
+  ],
+  "type": "notice",
+  "covers": "imports from Japan, including automobiles and automobile parts",
+  "links": [
+   {
+    "relation": "carries_out",
+    "to": "2025-17389",
+    "quote": "On September 4, 2025, the President signed Executive Order 14345"
+   },
+   {
+    "relation": "applies_to",
+    "to": [
+     "Japan"
+    ],
+    "quote": "For a product of Japan with a Column 1 Duty Rate that is less than 15 percent, the sum of its Column 1 Duty Rate and the additional automobile or automobile part Proclamation 10908 ad valorem rate of duty are 15 percent."
+   }
+  ],
+  "file": "federal-register/text/2025-17908.txt"
+ },
+ "2025-21940": {
+  "name": "Trade Representative notice on the U.S.-Korea deal",
+  "spellings": [
+   "U.S.-Korea Strategic Trade and Investment Deal",
+   "Korea trade deal"
+  ],
+  "type": "notice",
+  "covers": "imports from South Korea, including automobiles and automobile parts",
+  "links": [
+   {
+    "relation": "amends",
+    "to": "2025-05930",
+    "quote": "The U.S.-ROK Deal also provides that for automobiles and automobile parts of the ROK with a column 1 duty rate less than 15 percent"
+   },
+   {
+    "relation": "applies_to",
+    "to": [
+     "South Korea"
+    ],
+    "quote": "The U.S.-ROK Deal also provides that for automobiles and automobile parts of the ROK with a column 1 duty rate less than 15 percent"
+   }
+  ],
+  "file": "federal-register/text/2025-21940.txt"
+ },
+ "2025-18015": {
+  "name": "Automobile parts tariff inclusions process",
+  "spellings": [
+   "auto parts inclusions"
+  ],
+  "type": "final rule",
+  "covers": "automobile parts added to the tariff",
+  "links": [
+   {
+    "relation": "carries_out",
+    "to": "2025-05930",
+    "quote": "The Automobile Proclamation required the Secretary of Commerce to establish a process for including additional automobile parts articles for passenger vehicles and light trucks within the scope of the tariffs imposed by the President in the Automobile Proclamation."
+   }
+  ],
+  "file": "federal-register/text/2025-18015.txt"
+ },
+ "2025-19639": {
+  "name": "Proclamation 10984",
+  "spellings": [
+   "medium- and heavy-duty vehicle tariffs",
+   "truck tariffs"
+  ],
+  "type": "proclamation",
+  "covers": "medium- and heavy-duty vehicles, their parts, and buses",
+  "links": [],
+  "file": "federal-register/text/2025-19639.txt"
+ },
+ "2025-02832": {
+  "name": "Proclamation 10895",
+  "spellings": [
+   "aluminum tariffs",
+   "Section 232 aluminum tariffs"
+  ],
+  "type": "proclamation",
+  "covers": "aluminum and aluminum articles",
+  "links": [],
+  "file": "federal-register/text/2025-02832.txt"
+ },
+ "2025-07676": {
+  "name": "Steel and aluminum tariff inclusions process",
+  "spellings": [
+   "steel and aluminum inclusions"
+  ],
+  "type": "final rule",
+  "covers": "aluminum and steel articles added to the tariffs",
+  "links": [
+   {
+    "relation": "carries_out",
+    "to": "2025-02832",
+    "quote": "The Inclusions Proclamations also required the Secretary of Commerce to establish a process for including additional derivative aluminum and steel articles within the scope of the ad valorem duties."
+   }
+  ],
+  "file": "federal-register/text/2025-07676.txt"
+ },
+ "2025-10524": {
+  "name": "Proclamation 10947",
+  "spellings": [
+   "50 percent steel and aluminum tariffs"
+  ],
+  "type": "proclamation",
+  "covers": "aluminum and steel articles",
+  "links": [
+   {
+    "relation": "amends",
+    "to": "2025-02832",
+    "quote": "Proclamation 10895; and Proclamation 10896 are modified to increase the respective tariff rates from an additional 25 percent ad valorem to an additional 50 percent ad valorem"
+   }
+  ],
+  "file": "federal-register/text/2025-10524.txt"
+ },
+ "2026-06960": {
+  "name": "Proclamation 11021",
+  "spellings": [
+   "aluminum, steel and copper tariffs of April 2026"
+  ],
+  "type": "proclamation",
+  "covers": "aluminum, steel and copper articles",
+  "links": [
+   {
+    "relation": "amends",
+    "to": "2025-02832",
+    "quote": "The inclusion processes established pursuant to clause (7) of Proclamation 10895, clause (6) of Proclamation 10896, and clause (3) of Proclamation 10962 are hereby terminated."
+   }
+  ],
+  "file": "federal-register/text/2026-06960.txt"
+ },
+ "2026-11314": {
+  "name": "Proclamation 11032",
+  "spellings": [
+   "aluminum, steel and copper tariffs of June 2026"
+  ],
+  "type": "proclamation",
+  "covers": "aluminum, steel and copper articles",
+  "links": [
+   {
+    "relation": "amends",
+    "to": "2026-06960",
+    "quote": "Annex II, and Annex III of Proclamation 11021 are modified as set forth in the annexes to this proclamation"
+   }
+  ],
+  "file": "federal-register/text/2026-11314.txt"
+ },
+ "2026-14990": {
+  "name": "Proclamation 11045",
+  "spellings": [
+   "aluminum tariffs of July 2026"
+  ],
+  "type": "proclamation",
+  "covers": "aluminum articles",
+  "links": [],
+  "file": "federal-register/text/2026-14990.txt"
+ },
+ "2024-09094": {
+  "name": "Clean vehicle credit regulations",
+  "spellings": [
+   "clean vehicle credit",
+   "EV tax credit",
+   "Section 30D",
+   "Section 25E"
+  ],
+  "type": "final rule",
+  "covers": "clean vehicle credits under sections 25E and 30D",
+  "links": [],
+  "file": "federal-register/text/2024-09094.txt"
+ }
+}

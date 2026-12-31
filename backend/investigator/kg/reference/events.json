@@ -1,0 +1,293 @@
+{
+ "covid-19-shutdowns-2020": {
+  "name": "COVID-19 factory shutdowns",
+  "spellings": [
+   "COVID-19 shutdown",
+   "pandemic shutdown"
+  ],
+  "type": "pandemic",
+  "started": "2020-04-01",
+  "ended": "2020-06-30",
+  "source": "sec/8-k/2021-07-28-000003799621000057-exhibit99tojuly282021for.htm",
+  "quote": "With virtually all of the auto industry’s worldwide manufacturing shut down by the global pandemic for much of second-quarter 2020",
+  "links": [
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "sec/8-k/2021-07-28-000003799621000057-exhibit99tojuly282021for.htm",
+    "quote": "With virtually all of the auto industry’s worldwide manufacturing shut down by the global pandemic for much of second-quarter 2020"
+   }
+  ],
+  "precision": "quarter"
+ },
+ "chip-shortage-2020-2023": {
+  "name": "Global chip shortage",
+  "spellings": [
+   "2020–2023 global chip shortage",
+   "semiconductor shortage",
+   "chip shortage"
+  ],
+  "type": "supply shortage",
+  "started": "2020-01-01",
+  "ended": "2023-12-31",
+  "source": "wikipedia/other/2020-2023-global-chip-shortage.json",
+  "quote": "Ford parked thousands of unfinished vehicles at Kentucky Speedway as the company waited for chips to finish assembling those cars.",
+  "links": [
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "sec/8-k/2021-04-28-000003799621000025-exhibit99toapril282021fo.htm",
+    "quote": "full-year adjusted EBIT now expected to be $5.5 billion to $6.5 billion, including ~$2.5 billion adverse effect from semiconductor shortage"
+   },
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "sec/8-k/2022-04-27-000003799622000023-exhibit99toapril272022fo.htm",
+    "quote": "the continuing global shortage of semiconductors held down Ford’s January and February production and shipments"
+   }
+  ],
+  "precision": "year"
+ },
+ "renesas-naka-fire-2021": {
+  "name": "Renesas chip plant fire",
+  "spellings": [
+   "Renesas fire",
+   "Naka fire"
+  ],
+  "type": "supplier fire",
+  "started": "2021-03-01",
+  "ended": null,
+  "source": "wikipedia/other/2020-2023-global-chip-shortage.json",
+  "quote": "Another Japanese factory owned by Renesas Electronics, which supplies 30% of the global market for microcontroller units used in cars, caught fire in March 2021",
+  "links": [
+   {
+    "relation": "involved",
+    "to": "company:renesas-electronics",
+    "file": "wikipedia/other/2020-2023-global-chip-shortage.json",
+    "quote": "Another Japanese factory owned by Renesas Electronics, which supplies 30% of the global market for microcontroller units used in cars, caught fire in March 2021"
+   },
+   {
+    "relation": "happened_in",
+    "to": [
+     "Japan"
+    ],
+    "file": "wikipedia/other/2020-2023-global-chip-shortage.json",
+    "quote": "Another Japanese factory owned by Renesas Electronics, which supplies 30% of the global market for microcontroller units used in cars, caught fire in March 2021"
+   },
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "sec/8-k/2021-04-28-000003799621000025-exhibit99toapril282021fo.htm",
+    "quote": "semiconductor availability, which was exacerbated by a fire at a supplier plant in Japan in March, will get worse before it gets better"
+   }
+  ],
+  "precision": "month"
+ },
+ "parts-shortage-2022": {
+  "name": "Parts shortage of September 2022",
+  "spellings": [
+   "vehicles on wheels",
+   "2022 parts shortage"
+  ],
+  "type": "supply shortage",
+  "started": "2022-09-01",
+  "ended": "2022-09-30",
+  "source": "sec/8-k/2022-10-26-000003799622000072-exhibit99tooctober262022.htm",
+  "quote": "supply shortages that left about 40,000 “vehicles on wheels” – built, but awaiting needed parts – in inventory at the end of September",
+  "links": [
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "sec/8-k/2022-10-26-000003799622000072-exhibit99tooctober262022.htm",
+    "quote": "supply shortages that left about 40,000 “vehicles on wheels” – built, but awaiting needed parts – in inventory at the end of September"
+   }
+  ],
+  "precision": "month"
+ },
+ "uaw-strike-2023": {
+  "name": "2023 United Auto Workers strike",
+  "spellings": [
+   "UAW strike",
+   "2023 UAW strike",
+   "Stand Up Strike"
+  ],
+  "type": "labor strike",
+  "started": "2023-09-15",
+  "ended": "2023-10-25",
+  "source": "wikipedia/other/2023-united-auto-workers-strike.json",
+  "quote": "The strike began on September 15, 2023, when the union was unable to reach a deal with the three automakers.",
+  "links": [
+   {
+    "relation": "involved",
+    "to": "company:united-auto-workers",
+    "file": "wikipedia/other/2023-united-auto-workers-strike.json",
+    "quote": "The 2023 United Auto Workers strike was a labor strike involving automobile workers in the labor union United Auto Workers (UAW) and the three unionized automakers in the United States—Ford Motor Company, General Motors, and Stellantis."
+   },
+   {
+    "relation": "affected",
+    "to": "plant:michigan-assembly",
+    "file": "wikipedia/other/2023-united-auto-workers-strike.json",
+    "quote": "The initial strike was focused on the Michigan Assembly Plant in Wayne, Michigan, owned by Ford Motor Company"
+   },
+   {
+    "relation": "affected",
+    "to": "plant:chicago-assembly",
+    "file": "wikipedia/other/2023-united-auto-workers-strike.json",
+    "quote": "The strike was expanded further to 7,000 additional workers on September 29: 4,600 at Ford's Chicago Assembly"
+   },
+   {
+    "relation": "affected",
+    "to": "plant:kentucky-truck",
+    "file": "wikipedia/other/2023-united-auto-workers-strike.json",
+    "quote": "On October 11, an additional 8,700 UAW workers at Ford's Kentucky Truck Assembly walked off and joined the strike."
+   },
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "sec/8-k/2023-10-26-000003799623000066-exhibit99tooctober262023.htm",
+    "quote": "given effects of the UAW strike and with ratification of the tentative agreement with the union that was announced Wednesday night pending, Ford is withdrawing its guidance"
+   }
+  ],
+  "precision": "day"
+ },
+ "novelis-oswego-fire-2025-09": {
+  "name": "Novelis Oswego fire of September 2025",
+  "spellings": [
+   "Novelis fire",
+   "Oswego fire"
+  ],
+  "type": "supplier fire",
+  "started": "2025-09-16",
+  "ended": null,
+  "source": "wikipedia/other/novelis.json",
+  "quote": "On September 16, 2025 the Oswego, NY facility suffered a fire in the \"hot mill\" section.",
+  "links": [
+   {
+    "relation": "involved",
+    "to": "company:novelis",
+    "file": "wikipedia/other/novelis.json",
+    "quote": "On September 16, 2025 the Oswego, NY facility suffered a fire in the \"hot mill\" section."
+   },
+   {
+    "relation": "happened_in",
+    "to": [
+     "Oswego",
+     "New York",
+     "United States"
+    ],
+    "file": "sec/8-k/2025-10-23-000003799625000185-exhibit99tooctober232025.htm",
+    "quote": "have been onsite at the Novelis plant in Oswego, New York"
+   },
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "sec/8-k/2025-10-23-000003799625000185-exhibit99tooctober232025.htm",
+    "quote": "Additionally, between 2025 and 2026, Ford expects the Novelis fire to be a headwind of $1.0 billion or less."
+   },
+   {
+    "relation": "affected",
+    "to": "model:f-series",
+    "file": "sec/8-k/2025-10-23-000003799625000185-exhibit99tooctober232025.htm",
+    "quote": "Ford announced plans to create up to 1,000 jobs to increase F-Series production volume to recover losses due to the Novelis fire"
+   }
+  ],
+  "precision": "day"
+ },
+ "novelis-oswego-fire-2025-11": {
+  "name": "Novelis Oswego fire of November 2025",
+  "spellings": [
+   "second Novelis fire"
+  ],
+  "type": "supplier fire",
+  "started": "2025-11-20",
+  "ended": null,
+  "source": "sec/8-k/2025-11-21-000003799625000210-exhibit99tonovember21202.htm",
+  "quote": "a fire incident at the Novelis Oswego aluminum plant on Nov. 20",
+  "links": [
+   {
+    "relation": "involved",
+    "to": "company:novelis",
+    "file": "sec/8-k/2025-11-21-000003799625000210-exhibit99tonovember21202.htm",
+    "quote": "a fire incident at the Novelis Oswego aluminum plant on Nov. 20"
+   },
+   {
+    "relation": "happened_in",
+    "to": [
+     "Oswego",
+     "New York",
+     "United States"
+    ],
+    "file": "sec/8-k/2025-11-21-000003799625000210-exhibit99tonovember21202.htm",
+    "quote": "a fire incident at the Novelis Oswego aluminum plant on Nov. 20"
+   },
+   {
+    "relation": "affected",
+    "to": "model:f-150-lightning",
+    "file": "sec/8-k/2025-12-15-000003799625000238-exhibit99todecember15202.htm",
+    "quote": "Production of the current generation F-150 Lightning has concluded as Ford redeploys employees to Dearborn Truck Plant to support a third crew for F-150 gas and hybrid truck production as a result of the Novelis fires."
+   },
+   {
+    "relation": "affected",
+    "to": "plant:dearborn-truck",
+    "file": "sec/8-k/2025-12-15-000003799625000238-exhibit99todecember15202.htm",
+    "quote": "Production of the current generation F-150 Lightning has concluded as Ford redeploys employees to Dearborn Truck Plant to support a third crew for F-150 gas and hybrid truck production as a result of the Novelis fires."
+   }
+  ],
+  "precision": "day"
+ },
+ "tariffs-2025": {
+  "name": "2025 U.S. tariffs",
+  "spellings": [
+   "tariffs",
+   "2025 tariffs",
+   "tariff costs"
+  ],
+  "type": "trade policy",
+  "started": "2025-01-01",
+  "ended": null,
+  "source": "sec/8-k/2025-07-30-000003799625000146-exhibit99tojuly302025for.htm",
+  "quote": "which includes a net tariff-related headwind of about $2 billion",
+  "links": [
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "sec/8-k/2025-07-30-000003799625000146-exhibit99tojuly302025for.htm",
+    "quote": "The net tariff-related headwind of about $2 billion reflects a $3 billion gross adverse adjusted EBIT impact, offset partially by $1 billion of recovery actions."
+   },
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "sec/8-k/2025-10-23-000003799625000185-exhibit99tooctober232025.htm",
+    "quote": "Net income was $2.4 billion and adjusted earnings before interest and taxes was $2.6 billion, both reflecting an adverse net tariff-related impact of $0.7 billion."
+   }
+  ],
+  "precision": "year"
+ },
+ "blueoval-sk-split-2025": {
+  "name": "BlueOval SK joint venture split",
+  "spellings": [
+   "BlueOval SK split",
+   "end of BlueOval SK"
+  ],
+  "type": "joint venture ended",
+  "started": "2025-12-01",
+  "ended": null,
+  "source": "wikipedia/other/blueoval-sk.json",
+  "quote": "A Ford subsidiary would exclusively operate the Kentucky battery plants, while SK On would take Tennessee's.",
+  "links": [
+   {
+    "relation": "involved",
+    "to": "company:sk-on",
+    "file": "wikipedia/other/blueoval-sk.json",
+    "quote": "A Ford subsidiary would exclusively operate the Kentucky battery plants, while SK On would take Tennessee's."
+   },
+   {
+    "relation": "affected",
+    "to": "company:ford-motor-company",
+    "file": "wikipedia/other/blueoval-sk.json",
+    "quote": "As part of the transaction, Ford assumed approximately $3.8 billion in debt owed to the United States Department of Energy for one of the Kentucky battery plants."
+   }
+  ],
+  "precision": "month"
+ }
+}
